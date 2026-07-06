@@ -1,0 +1,219 @@
+<og-topbar>
+  <span brand>Obsidiana · <em>Lab</em></span>
+  <button class="lab__navlink" (click)="irA('controles')">Controles</button>
+  <button class="lab__navlink" (click)="irA('datos')">Datos</button>
+  <button class="lab__navlink" (click)="irA('ia')">IA</button>
+  <button class="lab__navlink" (click)="irA('fisica')">Física</button>
+  <og-button actions (pressed)="cmdk.toggle()">⌘K</og-button>
+</og-topbar>
+
+<og-tabs-bottom [tabs]="tabs" [active]="tabActiva()" (activeChange)="irA($event)" />
+<og-toast />
+<og-command-bar
+  #cmdk
+  [commands]="comandos"
+  [allowFreeText]="true"
+  placeholder="Busca una acción o pregunta a tus datos…"
+  (run)="ejecutarComando($event)"
+  (freeText)="preguntaLibre($event)"
+/>
+
+<main class="lab">
+  <!-- HERO -->
+  <section class="lab__hero">
+    <div class="lab__hero-copy" ogReveal>
+      <p class="lab__kicker">Colección Líquida · fundación v1</p>
+      <h1>Liquid Glass · <em>Obsidiana</em></h1>
+      <p class="lab__lead">
+        Vidrio con refracción, un solo acento champagne sobre grafito y física de agua
+        amortiguada. Este laboratorio renderiza el inventario completo del sistema.
+      </p>
+      <div class="lab__hero-cta">
+        <og-button variant="champagne" (pressed)="mostrarToast('exito')">Probar un toast</og-button>
+        <og-button (pressed)="modalAbierto.set(true)">Abrir modal</og-button>
+      </div>
+    </div>
+    <div class="lab__hero-panel" ogGlass ogGlassHover ogTilt>
+      <h3>Panel de vidrio</h3>
+      <p>Specular que sigue el cursor (luz, no movimiento), refracción SVG y tilt ≤ 6°.</p>
+      <og-progress-liquid [value]="nivel() / 100" label="nivel" [size]="130" />
+    </div>
+  </section>
+
+  <!-- TONO / THEME SERVICE -->
+  <section class="lab__section">
+    <h2>ThemeService · <em>tinte por proyecto</em></h2>
+    <p class="lab__note">El tono de firma colorea --og-tint-accent (≤ 12% de la superficie); el champagne sigue mandando.</p>
+    <og-segmented [options]="tonos" [value]="tono()" (valueChange)="cambiarTono($event)" />
+  </section>
+
+  <!-- CONTROLES -->
+  <section class="lab__section" id="controles">
+    <h2>Controles</h2>
+    <div class="lab__grid lab__grid--2">
+      <og-card title="Formulario">
+        <div class="lab__stack">
+          <og-input label="Nombre del negocio" placeholder="Barbería El Cedro" [(value)]="nombre" hint="Como aparecerá en tu página pública" />
+          <og-select label="Ciudad" [options]="ciudades" [(value)]="ciudad" />
+          <og-toggle label="Modo en vivo" [(checked)]="vivo" />
+          <og-slider label="Ocupación objetivo" [min]="0" [max]="100" [(value)]="nivel" />
+        </div>
+      </og-card>
+      <og-card title="Segmentado y stepper">
+        <div class="lab__stack">
+          <og-segmented [options]="vistas" [(value)]="vista" />
+          <og-stepper #stepper [steps]="['Negocio', 'Servicios', 'Horarios', 'Publicar']" [(current)]="paso" />
+          <div class="lab__row">
+            <og-button (pressed)="stepper.previous()">Anterior</og-button>
+            <og-button variant="champagne" (pressed)="stepper.next()">Siguiente</og-button>
+          </div>
+        </div>
+      </og-card>
+    </div>
+  </section>
+
+  <!-- DATOS -->
+  <section class="lab__section" id="datos">
+    <h2>Datos que <em>respiran</em></h2>
+    <div class="lab__grid lab__grid--3">
+      <og-card><og-kpi label="Ventas de hoy" [value]="ventasHoy()" format="cop" [delta]="8.2" /></og-card>
+      <og-card><og-kpi label="Citas del mes" [value]="citasMes()" [delta]="3.1" /></og-card>
+      <og-card><og-kpi label="Ticket promedio" [value]="ticket()" format="cop" [delta]="-1.4" /></og-card>
+    </div>
+    <div class="lab__row">
+      <og-button (pressed)="aleatorizarKpis()">Simular datos nuevos (lerp, nunca saltan)</og-button>
+    </div>
+    <div class="lab__grid lab__grid--2">
+      <og-chart-frame title="Serie mensual" [config]="barras" [height]="230" />
+      <og-chart-frame title="Comparativa semanal" [config]="lineas" [height]="230" />
+    </div>
+    <div class="lab__grid lab__grid--2">
+      <og-chart-frame title="Mezcla por canal" [config]="dona" [height]="230" />
+      <og-table [columns]="columnas" [rows]="filas" />
+    </div>
+  </section>
+
+  <!-- IA -->
+  <section class="lab__section" id="ia">
+    <h2>Superficies de <em>IA</em></h2>
+    <div class="lab__grid lab__grid--2">
+      <og-card title="og-chat · streaming con caret líquido">
+        <og-chat [messages]="mensajes()" (citaClick)="citaAbierta($event)" />
+        <div class="lab__row lab__row--top">
+          <og-button variant="champagne" (pressed)="reproducirStreaming()">Reproducir respuesta en streaming</og-button>
+        </div>
+      </og-card>
+      <div class="lab__stack">
+        <og-card title="og-upload-drop · el vidrio recibe">
+          <og-upload-drop accept=".pdf,.docx,.md,.txt" (files)="recibirArchivos($event)" />
+          @if (archivos().length) {
+            <ul class="lab__files">
+              @for (archivo of archivos(); track archivo) {
+                <li>{{ archivo }}</li>
+              }
+            </ul>
+          }
+        </og-card>
+        <og-card title="og-command-bar · ⌘K">
+          <p class="lab__note">Ctrl/⌘ + K en cualquier momento. El texto libre se emite como pregunta NL (patrón Pulso).</p>
+          <og-button (pressed)="cmdk.toggle()">Abrir la barra de comandos</og-button>
+        </og-card>
+      </div>
+    </div>
+  </section>
+
+  <!-- FÍSICA -->
+  <section class="lab__section" id="fisica">
+    <h2>Física de agua <em>amortiguada</em></h2>
+    <p class="lab__note">
+      reduced-motion: <strong>{{ motion.reducedMotion() ? 'activo — física apagada' : 'inactivo — física viva' }}</strong>
+      · un solo sobrepaso ≤ 4% · hover nunca mueve · scroll siempre con lerp
+    </p>
+    <div class="lab__grid lab__grid--3">
+      @for (n of [0, 1, 2, 3, 4, 5]; track n) {
+        <div class="lab__reveal-card" ogGlass ogGlassHover [ogReveal]="n">
+          <strong>ogReveal {{ n + 1 }}</strong>
+          <span>Stagger de 70ms, máx. 6 por grupo</span>
+        </div>
+      }
+    </div>
+    <div class="lab__grid lab__grid--2">
+      <og-card title="ogDroplet · presiona">
+        <div class="lab__row">
+          <span class="lab__chip" ogDroplet ogGlass>scale(0.97, 0.96) → settle</span>
+          <span class="lab__chip" ogDroplet ogGlass>volumen conservado</span>
+        </div>
+      </og-card>
+      <og-card title="ogParallax · flota con lerp">
+        <div class="lab__parallax-stage">
+          <div class="lab__parallax-chip" [ogParallax]="0.18" ogGlass>≈ flota al hacer scroll</div>
+        </div>
+      </og-card>
+    </div>
+  </section>
+
+  <!-- SCROLL STORY -->
+  <section class="lab__story" #story>
+    <div class="lab__story-pin">
+      <div class="lab__story-panel" ogGlass ogGlassStrong>
+        <p class="lab__kicker">ScrollStoryService</p>
+        <h2>{{ capitulos[capitulo()] }}</h2>
+        <p class="lab__note">Capítulo {{ capitulo() + 1 }} de 3 · progreso {{ progresoPct() }}%</p>
+        <div class="lab__story-bar" aria-hidden="true">
+          <span class="lab__story-fill" [style.transform]="'scaleX(' + progreso() + ')'"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESTADOS -->
+  <section class="lab__section" id="estados">
+    <h2>Los 4 estados de <em>toda</em> pantalla</h2>
+    <div class="lab__grid lab__grid--3">
+      <og-card title="Cargando">
+        <div class="lab__stack">
+          <og-skeleton height="18px" width="70%" />
+          <og-skeleton height="18px" width="90%" />
+          <og-skeleton height="120px" radius="16px" />
+        </div>
+      </og-card>
+      <og-card title="Vacío">
+        <og-empty-state icon="◌" title="Aún no hay reservas" message="Cuando alguien reserve en tu página pública, aparecerá aquí.">
+          <og-button variant="champagne" (pressed)="mostrarToast('info')">Crear la primera</og-button>
+        </og-empty-state>
+      </og-card>
+      <og-card title="Error">
+        <og-empty-state icon="⚠" title="Algo salió mal" message="No pudimos cargar tus métricas. Revisa tu conexión.">
+          <og-button (pressed)="mostrarToast('error')">Reintentar</og-button>
+        </og-empty-state>
+      </og-card>
+    </div>
+    <div class="lab__row">
+      <og-button (pressed)="mostrarToast('exito')">Toast éxito</og-button>
+      <og-button (pressed)="mostrarToast('error')">Toast error</og-button>
+      <og-button (pressed)="mostrarToast('info')">Toast info</og-button>
+      <og-button (pressed)="sheetAbierto.set(true)">Abrir og-sheet</og-button>
+    </div>
+  </section>
+
+  <footer class="lab__footer">
+    <p>Colección Líquida · fundación congelada como <code>fundacion-v1</code> · Quindío, Colombia</p>
+  </footer>
+</main>
+
+<og-modal title="Confirmar reserva" [(open)]="modalAbierto">
+  <p>Corte clásico con Andrés · mañana 3:00 p. m. · <strong>$ 38.000</strong></p>
+  <p class="lab__note">La IA propone; la persona confirma. Nunca al revés.</p>
+  <div class="lab__row">
+    <og-button (pressed)="modalAbierto.set(false)">Cancelar</og-button>
+    <og-button variant="champagne" (pressed)="modalAbierto.set(false); mostrarToast('exito')">Confirmar</og-button>
+  </div>
+</og-modal>
+
+<og-sheet title="Registro rápido" [(open)]="sheetAbierto">
+  <div class="lab__stack">
+    <og-input label="Descripción" placeholder="Almuerzo en La Fonda" />
+    <og-input label="Monto" placeholder="$ 28.500" type="text" />
+    <og-button variant="champagne" (pressed)="sheetAbierto.set(false); mostrarToast('exito')">Guardar movimiento</og-button>
+  </div>
+</og-sheet>

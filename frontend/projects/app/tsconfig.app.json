@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../out-tsc/app",
+    "types": []
+  },
+  "include": ["src/**/*.ts", "../obsidiana-ui/src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts", "../obsidiana-ui/src/**/*.spec.ts"]
+}

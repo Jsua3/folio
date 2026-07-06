@@ -1,0 +1,147 @@
+// ============================================================
+// obsidiana-ui — hoja global. Las apps la importan UNA vez:
+//   @use 'obsidiana-ui/src/styles/obsidiana';
+// (con stylePreprocessorOptions.includePaths = ["projects"])
+// ============================================================
+@use 'tokens';
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 800px at 80% -10%, rgba(214, 181, 124, 0.06), transparent 60%),
+    radial-gradient(900px 700px at -10% 100%, rgba(125, 147, 168, 0.05), transparent 55%),
+    linear-gradient(var(--og-bg-1), var(--og-bg-0));
+  background-attachment: fixed;
+  color: var(--og-ink);
+  font-family: var(--og-font-ui);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--og-font-display);
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  color: var(--og-ink);
+  em, i {
+    font-style: italic;                 /* itálicas Fraunces para énfasis */
+    color: var(--og-tint-accent);
+  }
+}
+
+a {
+  color: var(--og-tint-accent);
+  text-decoration: none;
+}
+
+/* Accesibilidad: anillo dorado en foco por teclado (§1.4) */
+:focus-visible {
+  outline: 2px solid var(--og-gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: rgba(214, 181, 124, 0.28);
+}
+
+/* ---------- Superficie de vidrio (la aplica [ogGlass]) ---------- */
+.og-glass {
+  position: relative;
+  background: var(--og-glass-bg);
+  border: 1px solid var(--og-glass-border);
+  border-radius: var(--og-radius);
+  backdrop-filter: blur(var(--og-glass-blur)) saturate(1.25);
+  -webkit-backdrop-filter: blur(var(--og-glass-blur)) saturate(1.25);
+  box-shadow:
+    var(--og-shadow-ambient),
+    var(--og-shadow-contact),
+    var(--og-inset-top),
+    var(--og-inset-bottom);
+}
+
+.og-glass--strong {
+  background: var(--og-glass-bg-strong);
+}
+
+/* Refracción: capa SVG feTurbulence + feDisplacementMap con degradación elegante.
+   Si el filtro no está soportado, el vidrio vive solo del blur + tinte. */
+.og-glass__refract {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.5;
+  background: linear-gradient(115deg, rgba(255, 251, 243, 0.05), transparent 45%, rgba(255, 251, 243, 0.03));
+  filter: url(#og-refract);
+}
+
+@supports not (filter: url('#og-refract')) {
+  .og-glass__refract { filter: none; }
+}
+
+/* Specular: luz que sigue el cursor (--mx/--my los fija [ogGlass]).
+   Es luz, no movimiento: la única respuesta permitida a la presencia del cursor. */
+.og-glass__specular {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--og-t-veil) var(--og-soft);
+  background: radial-gradient(
+    280px circle at calc(var(--mx, 50) * 1%) calc(var(--my, 50) * 1%),
+    rgba(255, 251, 243, 0.09),
+    transparent 60%
+  );
+}
+
+.og-glass:hover .og-glass__specular {
+  opacity: 1;
+}
+
+/* Hover nunca mueve: solo sombra, brillo y saturación */
+.og-glass--hoverable {
+  transition:
+    box-shadow var(--og-t-veil) var(--og-soft),
+    background-color var(--og-t-veil) var(--og-soft);
+}
+
+.og-glass--hoverable:hover {
+  background: var(--og-glass-bg-strong);
+  box-shadow:
+    0 22px 56px -12px rgba(0, 0, 0, 0.6),
+    var(--og-shadow-contact),
+    inset 0 1px 0 0 rgba(255, 251, 243, 0.34),
+    var(--og-inset-bottom);
+}
+
+/* ---------- Scrollbar sobria ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--og-glass-tint), 0.14);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- prefers-reduced-motion: física apagada (§3.2.8) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 150ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 150ms !important;
+    scroll-behavior: auto !important;
+  }
+}

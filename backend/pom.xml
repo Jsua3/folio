@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Backend de Folio — agregador puro.
+  liquid-core es una copia de solo lectura colocada por sync-fundacion;
+  cada módulo es autocontenible (importa su propio BOM de Spring Boot).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.coleccionliquida.folio</groupId>
+  <artifactId>folio-backend</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+  <name>folio-backend</name>
+
+  <modules>
+    <module>liquid-core</module>
+    <module>folio-api</module>
+  </modules>
+</project>

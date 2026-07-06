@@ -1,0 +1,58 @@
+// ============================================================
+// Liquid Glass · Obsidiana — tokens (§3.1) + Motion Spec v2 (§3.2)
+// Fuente de verdad única. Los componentes consumen SOLO var(--og-*).
+// ============================================================
+
+:root {
+  /* Base sobria */
+  --og-bg-0: #0b0d10;
+  --og-bg-1: #12151b;
+  --og-ink: #ece7dd;
+  --og-ink-dim: #9aa1a8;
+  --og-ink-faint: #6b7278;
+
+  /* Acento único */
+  --og-gold: #d6b57c;
+  --og-gold-deep: #a9855a;
+  --og-gold-ink: #241c10;        /* texto sobre botones champagne */
+
+  /* Vidrio (tinte cálido neutro) */
+  --og-glass-tint: 255, 251, 243;
+  --og-glass-bg: rgba(var(--og-glass-tint), 0.055);
+  --og-glass-bg-strong: rgba(var(--og-glass-tint), 0.10);
+  --og-glass-border: rgba(var(--og-glass-tint), 0.14);
+  --og-glass-blur: 20px;
+  --og-radius: 24px;
+
+  /* Profundidad (stack de 4 sombras, siempre juntas) */
+  --og-shadow-ambient: 0 16px 48px -12px rgba(0, 0, 0, 0.55);
+  --og-shadow-contact: 0 2px 10px -2px rgba(0, 0, 0, 0.4);
+  --og-inset-top: inset 0 1px 0 0 rgba(255, 251, 243, 0.28);
+  --og-inset-bottom: inset 0 -1px 0 0 rgba(0, 0, 0, 0.18);
+
+  /* Tinte por proyecto/tenant (lo gestiona ThemeService) */
+  --og-tint-accent: var(--og-gold);
+
+  /* Dataviz sobria (orden fijo) */
+  --og-dv-1: #d6b57c;  /* champagne */
+  --og-dv-2: #7d93a8;  /* pizarra */
+  --og-dv-3: #8ba888;  /* salvia */
+  --og-dv-4: #b07a5a;  /* cobre */
+  --og-dv-5: #a8a67c;  /* oliva */
+  --og-dv-6: #6b7278;  /* neutro */
+
+  /* MOTION SPEC v2 — física de agua amortiguada.
+     El agua real es pesada: UN solo sobrepaso (≤ 4%), el rebote se intuye. */
+  --og-water-out: cubic-bezier(0.22, 1.08, 0.36, 1);
+  --og-water-inout: cubic-bezier(0.42, 0.12, 0.28, 1);
+  --og-soft: cubic-bezier(0.33, 0, 0.2, 1);
+
+  --og-t-react: 170ms;   /* feedback inmediato al presionar */
+  --og-t-move: 420ms;    /* desplazamientos cortos */
+  --og-t-settle: 780ms;  /* llegadas y asentamientos */
+  --og-t-veil: 560ms;    /* opacidad / blur — SIEMPRE >= que su transform pareja */
+
+  /* Tipografía */
+  --og-font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --og-font-ui: 'Instrument Sans Variable', 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+}

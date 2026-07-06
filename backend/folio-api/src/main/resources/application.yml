@@ -10,6 +10,8 @@ spring:
     password: ${POSTGRES_PASSWORD:folio_local}
   flyway:
     locations: classpath:db/migration
+  jpa:
+    open-in-view: false
   jackson:
     time-zone: America/Bogota
   mail:
@@ -25,6 +27,8 @@ management:
 app:
   frontend-origin: ${FRONTEND_ORIGIN:http://localhost:4204}
   demo-mode: ${DEMO_MODE:true}
+  # En local (http) la cookie de refresh viaja sin Secure/SameSite=None; en producción va true.
+  cookie-secure: ${COOKIE_SECURE:false}
 
 liquid:
   security:

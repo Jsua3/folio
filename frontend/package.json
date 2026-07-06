@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve app --port 4204",
+    "start": "ng serve app --port 4204 --proxy-config proxy.conf.json",
     "build": "ng build app",
     "build:lib": "ng build obsidiana-ui",
     "watch": "ng build app --watch --configuration development"

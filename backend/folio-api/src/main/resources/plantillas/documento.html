@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<!-- Obsidiana impreso: papel claro, un solo acento champagne profundo, serif de display
+     en el encabezado (Fraunces en pantalla; en PDF, la serif embebida del renderizador). -->
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <style>
+    @page { size: letter; margin: 22mm 18mm; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Helvetica', 'Arial', sans-serif; font-size: 10.5pt; color: #241f18; }
+    .cabecera { display: block; border-bottom: 2.5pt solid #a9855a; padding-bottom: 14pt; }
+    .cabecera table { width: 100%; border-collapse: collapse; }
+    .marca { font-family: 'Georgia', 'Times New Roman', serif; font-size: 21pt; color: #241c10; }
+    .marca em { color: #a9855a; font-style: italic; }
+    .tipo-doc { font-family: 'Georgia', serif; font-size: 15pt; text-align: right; color: #6b6257; }
+    .numero { font-size: 12pt; text-align: right; color: #241c10; font-weight: bold; letter-spacing: 0.06em; }
+    .meta { margin-top: 16pt; width: 100%; border-collapse: collapse; }
+    .meta td { vertical-align: top; padding: 0; width: 50%; }
+    .etiqueta { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.14em; color: #8a8073; padding-top: 8pt; }
+    .dato { font-size: 10.5pt; color: #241f18; padding-top: 1pt; }
+    .items { margin-top: 20pt; width: 100%; border-collapse: collapse; }
+    .items th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.12em; color: #8a8073;
+                text-align: left; padding: 6pt 4pt; border-bottom: 1pt solid #d8cfc0; }
+    .items th.num, .items td.num { text-align: right; }
+    .items td { padding: 7pt 4pt; border-bottom: 0.5pt solid #eae3d6; font-size: 10pt; }
+    .totales { margin-top: 14pt; width: 100%; border-collapse: collapse; }
+    .totales td { padding: 3pt 4pt; font-size: 10.5pt; }
+    .totales .rotulo { text-align: right; color: #6b6257; }
+    .totales .valor { text-align: right; width: 110pt; }
+    .totales .gran-total td { font-size: 13pt; font-weight: bold; color: #241c10;
+                              border-top: 1.5pt solid #a9855a; padding-top: 7pt; }
+    .estado { margin-top: 18pt; font-size: 9pt; color: #6b6257; }
+    .estado strong { color: #a9855a; letter-spacing: 0.08em; }
+    .notas { margin-top: 14pt; font-size: 9pt; color: #6b6257; border-left: 2pt solid #d8cfc0; padding-left: 8pt; }
+    .pie { margin-top: 28pt; padding-top: 10pt; border-top: 0.5pt solid #d8cfc0;
+           font-size: 8pt; color: #8a8073; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="cabecera">
+    <table>
+      <tr>
+        <td class="marca">{{EMPRESA_NOMBRE}}<em>.</em></td>
+        <td>
+          <div class="tipo-doc">{{TIPO}}</div>
+          <div class="numero">{{NUMERO}}</div>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <table class="meta">
+    <tr>
+      <td>
+        <div class="etiqueta">Emisor</div>
+        <div class="dato">{{EMPRESA_NOMBRE}} · NIT {{EMPRESA_NIT}}</div>
+        <div class="dato">{{EMPRESA_DIRECCION}}</div>
+        <div class="etiqueta">Fecha de emisión</div>
+        <div class="dato">{{FECHA}}</div>
+      </td>
+      <td>
+        <div class="etiqueta">Cliente</div>
+        <div class="dato">{{CLIENTE_NOMBRE}}</div>
+        <div class="dato">{{CLIENTE_NIT}}</div>
+        <div class="etiqueta">{{VENCE_ETIQUETA}}</div>
+        <div class="dato">{{VENCE}}</div>
+      </td>
+    </tr>
+  </table>
+
+  <table class="items">
+    <thead>
+      <tr>
+        <th>Descripción</th>
+        <th class="num">Cant.</th>
+        <th class="num">Precio unitario</th>
+        <th class="num">Importe</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{FILAS}}
+    </tbody>
+  </table>
+
+  <table class="totales">
+    <tr><td class="rotulo">Subtotal</td><td class="valor">{{SUBTOTAL}}</td></tr>
+    <tr><td class="rotulo">IVA ({{IVA_PCT}}%)</td><td class="valor">{{IVA}}</td></tr>
+    <tr class="gran-total"><td class="rotulo">Total</td><td class="valor">{{TOTAL}}</td></tr>
+  </table>
+
+  <div class="estado">Estado: <strong>{{ESTADO}}</strong></div>
+  {{NOTAS}}
+
+  <div class="pie">{{EMPRESA_NOMBRE}} · {{EMPRESA_CIUDAD}} · Documento generado por Folio</div>
+</body>
+</html>

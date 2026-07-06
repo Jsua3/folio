@@ -30,10 +30,13 @@ public class JwtService {
     private final SecretKey key;
     private final Clock clock;
 
+    /** Constructor que usa Spring (con dos constructores hay que marcar el primario). */
+    @org.springframework.beans.factory.annotation.Autowired
     public JwtService(JwtProperties props) {
         this(props, Clock.systemUTC());
     }
 
+    /** Para tests: permite un reloj fijo. */
     public JwtService(JwtProperties props, Clock clock) {
         if (props.secret() == null || props.secret().getBytes(StandardCharsets.UTF_8).length < 32) {
             throw new IllegalStateException(

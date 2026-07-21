@@ -101,7 +101,7 @@ import { AgingResumen, Cliente, Factura, ItemDocumento, ProductoServicio } from 
       </div>
     }
 
-    <og-modal title="Emitir factura" [open]="modal()" (openChange)="modal.set($event)">
+    <og-modal title="Emitir factura" size="ancho" [open]="modal()" (openChange)="modal.set($event)">
       <form class="fact__form" (submit)="emitir($event)">
         <div class="fact__form-fila">
           <og-select label="Cliente *" [options]="opcionesClientes()" [(value)]="clienteId" />

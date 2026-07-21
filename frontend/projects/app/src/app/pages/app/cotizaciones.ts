@@ -104,7 +104,7 @@ import { Cliente, Cotizacion, ItemDocumento, ProductoServicio } from '../../core
       </div>
     }
 
-    <og-modal title="Nueva cotización" [open]="modal()" (openChange)="modal.set($event)">
+    <og-modal title="Nueva cotización" size="ancho" [open]="modal()" (openChange)="modal.set($event)">
       <form class="cotiz__form" (submit)="crear($event)">
         <div class="cotiz__form-fila">
           <og-select label="Cliente *" [options]="opcionesClientes()" [(value)]="clienteId" />

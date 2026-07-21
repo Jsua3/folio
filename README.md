@@ -6,6 +6,8 @@
 
 Proyecto 04 de la **Colección Líquida** · lenguaje visual Liquid Glass · Obsidiana.
 
+![Drag líquido en el kanban de pipeline](docs/capturas/momento-firma-drag-liquido.gif)
+
 ## Qué demuestra este proyecto
 
 - **UI densa empresarial con Obsidiana:** tablas, kanban, formularios de items y
@@ -27,6 +29,10 @@ Arrastra una tarjeta del kanban: escala a 1.03 y **se inclina ≤ 3° según tu 
 (amortiguada con lerp en `requestAnimationFrame`); la columna destino se ilumina con un
 specular — luz, no movimiento — y al soltar hay **un único asentamiento** con
 `--og-water-out`. Física de agua pesada, Motion Spec v2.
+
+En el GIF de arriba se ve el ciclo completo: el reposo, la inclinación en el punto de
+mayor velocidad, la columna **Negociación** encendida, el asentamiento único y los totales
+de cabecera recalculándose en ambas columnas.
 
 ## Los 3 endpoints de IA
 
@@ -77,6 +83,14 @@ Modelo de dominio: `empresa`, `usuario` (ADMIN/VENDEDOR/CONTADOR), `cliente`,
   también acepta `{"refreshToken": "..."}` en el cuerpo y devuelve el par en JSON.
 - **Conversión cotización→factura exige rol facturador** (ADMIN/CONTADOR): emitir es
   facturar, aunque el clic viva en la pantalla de cotizaciones.
+- **Los PDF se descargan por HttpClient, no por `<a href>`.** Un ancla navega fuera de
+  Angular y no lleva el header `Authorization` del interceptor: el endpoint respondía 403.
+  `descargarPdf()` pide el blob por el cliente interceptado y lo entrega con un objectURL
+  efímero, con el número de documento como nombre de archivo.
+- **Modales anchos para UI densa.** El constructor de ítems pide 640 px y el panel estándar
+  de `og-modal` mide 560: el formulario quedaba cortado tras un scroll horizontal invisible.
+  Se resolvió en la fundación (`size="ancho"` → 760 px, `fundacion-v1.2`), no con un parche
+  local — un modal que aloje formularios densos es genérico para los cinco proyectos.
 
 ## Cómo correr local
 
@@ -126,9 +140,40 @@ La semilla trae 24 clientes del Quindío, 18 oportunidades repartidas en el embu
 60 actividades, 15 cotizaciones, 22 facturas con vencimientos en todas las franjas de
 aging y un catálogo de 10 servicios de agencia de software.
 
-## Capturas pendientes
+## Capturas
 
-- [ ] GIF héroe: drag líquido en el kanban (momento firma)
-- [ ] Landing con scrollytelling (3 capítulos pineados)
-- [ ] Ciclo cliente → oportunidad → cotización → factura → PDF → pagada
-- [ ] PDF de factura (Obsidiana impreso)
+Todas salen de la demo real (`DEMO_MODE=true`, semillas de Cumbre Digital SAS) capturadas
+con Playwright a 2x; los GIF se graban por screencast del navegador. Viven en
+[`docs/capturas/`](docs/capturas).
+
+### Landing con scrollytelling
+
+Los tres capítulos quedan pineados mientras el progreso avanza con lerp — nunca se
+teletransporta (Motion Spec v2 §3.2.4).
+
+![Scrollytelling de la landing](docs/capturas/landing-scrollytelling.gif)
+
+| Hero | 1 · el problema | 2 · el momento firma | 3 · la IA |
+|---|---|---|---|
+| ![](docs/capturas/landing-hero.png) | ![](docs/capturas/landing-cap1-problema.png) | ![](docs/capturas/landing-cap2-drag.png) | ![](docs/capturas/landing-cap3-ia.png) |
+
+### El ciclo completo
+
+Cliente → oportunidad → cotización → factura → PDF → pagada. Los pasos 4–6 son **la misma
+factura** (`CUM-2026-00006`): se descarga su PDF y luego se marca pagada.
+
+| # | Paso | Captura |
+|---|---|---|
+| 1 | Cliente con timeline y **resumen IA** de 5 líneas | [ver](docs/capturas/ciclo-1-cliente-timeline-ia.png) |
+| 2 | Oportunidad con **score FRÍO/TIBIO/CALIENTE** y sus 3 razones | [ver](docs/capturas/ciclo-2-oportunidad-score-ia.png) |
+| 3 | Cotización: constructor de ítems, IVA 19 %, total en vivo | [ver](docs/capturas/ciclo-3-cotizacion-items.png) |
+| 4 | Facturas con aging (corriente / 1–30 / 31–60 / +60) | [ver](docs/capturas/ciclo-4-facturas-aging.png) |
+| 5 | **PDF de la factura** — Obsidiana impreso | [ver](docs/capturas/ciclo-5-pdf-factura.png) |
+| 6 | Marcada pagada, con el toast de confirmación | [ver](docs/capturas/ciclo-6-factura-pagada.png) |
+
+![Factura en PDF, plantilla Obsidiana impreso](docs/capturas/ciclo-5-pdf-factura.png)
+
+### El producto
+
+| [Dashboard](docs/capturas/dashboard.png) | [Kanban](docs/capturas/pipeline-kanban.png) | [Clientes](docs/capturas/clientes.png) | [Cotizaciones](docs/capturas/cotizaciones.png) | [Móvil 390 px](docs/capturas/movil-390-dashboard.png) |
+|---|---|---|---|---|

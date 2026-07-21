@@ -1,8 +1,15 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 
+/** Ancho del panel: `normal` para diálogos; `ancho` para formularios densos. */
+export type ModalSize = 'normal' | 'ancho';
+
 /**
  * og-modal: panel de vidrio centrado. Entrada scale 0.96→1 con --og-water-out;
  * el velo (backdrop) es más lento que el transform (§3.2.5).
+ *
+ * `size="ancho"` existe para la UI densa empresarial (constructores de ítems,
+ * tablas de líneas): con el ancho normal esos formularios desbordan el panel y
+ * quedan cortados tras el scroll horizontal.
  */
 @Component({
   selector: 'og-modal',
@@ -11,7 +18,7 @@ import { ChangeDetectionStrategy, Component, input, model } from '@angular/core'
     @if (open()) {
       <div class="og-modal" role="dialog" aria-modal="true" [attr.aria-label]="title() || 'diálogo'">
         <div class="og-modal__backdrop" (click)="dismiss()"></div>
-        <div class="og-modal__panel">
+        <div class="og-modal__panel" [class.og-modal__panel--ancho]="size() === 'ancho'">
           <div class="og-modal__head">
             @if (title()) {
               <h3 class="og-modal__title">{{ title() }}</h3>
@@ -53,6 +60,8 @@ import { ChangeDetectionStrategy, Component, input, model } from '@angular/core'
       animation: og-modal-enter var(--og-t-move) var(--og-water-out) both;
       will-change: transform, opacity;
     }
+    /* Formularios densos: cabe una fila de ítems completa sin scroll horizontal. */
+    .og-modal__panel--ancho { width: min(760px, 100%); }
     .og-modal__head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
     .og-modal__title { margin: 0 0 10px; font-size: 1.2rem; }
     .og-modal__close {
@@ -82,6 +91,7 @@ import { ChangeDetectionStrategy, Component, input, model } from '@angular/core'
 })
 export class ModalComponent {
   readonly title = input('');
+  readonly size = input<ModalSize>('normal');
   readonly open = model(false);
 
   dismiss(): void {

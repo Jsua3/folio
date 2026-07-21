@@ -95,7 +95,13 @@ export class OgLabPageComponent implements AfterViewInit, OnDestroy {
 
   // --- superficies ---
   readonly modalAbierto = signal(false);
+  readonly modalAnchoAbierto = signal(false);
   readonly sheetAbierto = signal(false);
+  readonly opcionesCatalogo = [
+    { value: 'libre', label: 'Línea libre' },
+    { value: 'web', label: 'Desarrollo web corporativo' },
+    { value: 'soporte', label: 'Soporte mensual' },
+  ];
 
   // --- datos ---
   readonly ventasHoy = signal(2_847_500);

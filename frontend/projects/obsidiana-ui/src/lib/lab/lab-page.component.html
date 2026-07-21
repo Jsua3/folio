@@ -31,6 +31,7 @@
       <div class="lab__hero-cta">
         <og-button variant="champagne" (pressed)="mostrarToast('exito')">Probar un toast</og-button>
         <og-button (pressed)="modalAbierto.set(true)">Abrir modal</og-button>
+        <og-button (pressed)="modalAnchoAbierto.set(true)">Modal ancho</og-button>
       </div>
     </div>
     <div class="lab__hero-panel" ogGlass ogGlassHover ogTilt>
@@ -207,6 +208,24 @@
   <div class="lab__row">
     <og-button (pressed)="modalAbierto.set(false)">Cancelar</og-button>
     <og-button variant="champagne" (pressed)="modalAbierto.set(false); mostrarToast('exito')">Confirmar</og-button>
+  </div>
+</og-modal>
+
+<og-modal title="Nueva cotización" size="ancho" [(open)]="modalAnchoAbierto">
+  <p class="lab__note">
+    Para UI densa empresarial: una fila de ítems completa cabe sin scroll horizontal.
+  </p>
+  <div class="lab__fila-item">
+    <og-select label="Catálogo" [options]="opcionesCatalogo" />
+    <og-input label="Descripción" placeholder="Desarrollo web corporativo" />
+    <og-input label="Cant." type="number" value="1" />
+    <og-input label="Precio COP" placeholder="4.500.000" />
+  </div>
+  <div class="lab__row">
+    <og-button (pressed)="modalAnchoAbierto.set(false)">Cancelar</og-button>
+    <og-button variant="champagne" (pressed)="modalAnchoAbierto.set(false); mostrarToast('exito')">
+      Guardar borrador
+    </og-button>
   </div>
 </og-modal>
 

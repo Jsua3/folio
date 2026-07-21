@@ -12,6 +12,7 @@ import {
   ToastService,
 } from 'obsidiana-ui';
 import { firstValueFrom } from 'rxjs';
+import { descargarPdf } from '../../core/descargas';
 import { CopPipe, FechaCoPipe, formatearCop } from '../../core/formato';
 import { AgingResumen, Cliente, Factura, ItemDocumento, ProductoServicio } from '../../core/modelos';
 
@@ -86,7 +87,8 @@ import { AgingResumen, Cliente, Factura, ItemDocumento, ProductoServicio } from 
             </div>
             <span class="fact__total">{{ f.totalCop | cop }}</span>
             <div class="fact__acciones">
-              <a class="fact__accion" [href]="'/api/facturas/' + f.id + '/pdf'" target="_blank">PDF</a>
+              <button type="button" class="fact__accion" [disabled]="operando()"
+                      (click)="descargar(f)">PDF</button>
               @if (f.estado === 'EMITIDA' || f.estado === 'VENCIDA') {
                 <button type="button" class="fact__accion fact__accion--primaria"
                         [disabled]="operando()" (click)="pagar(f)">Marcar pagada</button>
@@ -361,6 +363,17 @@ export class FacturasPage {
       this.toast.show('No se pudo emitir la factura', 'error');
     } finally {
       this.guardando.set(false);
+    }
+  }
+
+  async descargar(f: Factura): Promise<void> {
+    this.operando.set(true);
+    try {
+      await descargarPdf(this.http, `/api/facturas/${f.id}/pdf`, f.numero);
+    } catch {
+      this.toast.show('No se pudo generar el PDF', 'error');
+    } finally {
+      this.operando.set(false);
     }
   }
 

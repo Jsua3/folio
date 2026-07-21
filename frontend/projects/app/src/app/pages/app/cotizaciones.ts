@@ -12,6 +12,7 @@ import {
 } from 'obsidiana-ui';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
+import { descargarPdf } from '../../core/descargas';
 import { CopPipe, FechaCoPipe, formatearCop } from '../../core/formato';
 import { Cliente, Cotizacion, ItemDocumento, ProductoServicio } from '../../core/modelos';
 
@@ -78,7 +79,8 @@ import { Cliente, Cotizacion, ItemDocumento, ProductoServicio } from '../../core
             </div>
             <span class="cotiz__total">{{ c.totalCop | cop }}</span>
             <div class="cotiz__acciones">
-              <a class="cotiz__accion" [href]="'/api/cotizaciones/' + c.id + '/pdf'" target="_blank">PDF</a>
+              <button type="button" class="cotiz__accion" [disabled]="operando()"
+                      (click)="descargar(c)">PDF</button>
               @if (auth.mutaPipeline() && (c.estado === 'BORRADOR' || c.estado === 'ENVIADA')) {
                 <button type="button" class="cotiz__accion" [disabled]="operando()"
                         (click)="enviar(c)">
@@ -367,6 +369,17 @@ export class CotizacionesPage {
       this.toast.show('No se pudo guardar la cotización', 'error');
     } finally {
       this.guardando.set(false);
+    }
+  }
+
+  async descargar(c: Cotizacion): Promise<void> {
+    this.operando.set(true);
+    try {
+      await descargarPdf(this.http, `/api/cotizaciones/${c.id}/pdf`, c.numero);
+    } catch {
+      this.toast.show('No se pudo generar el PDF', 'error');
+    } finally {
+      this.operando.set(false);
     }
   }
 

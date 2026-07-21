@@ -181,8 +181,18 @@
   code { color: var(--og-gold); }
 }
 
+/* Fila de ítems: la razón de existir de size="ancho". */
+.lab__fila-item {
+  display: grid;
+  grid-template-columns: 1.2fr 1.6fr 0.5fr 0.9fr;
+  gap: 8px;
+  align-items: end;
+  margin: 14px 0;
+}
+
 @media (max-width: 860px) {
   .lab { gap: 56px; padding-top: 32px; }
+  .lab__fila-item { grid-template-columns: 1fr 1fr; }
   .lab__hero { grid-template-columns: 1fr; min-height: unset; }
   .lab__grid--2, .lab__grid--3 { grid-template-columns: 1fr; }
 }

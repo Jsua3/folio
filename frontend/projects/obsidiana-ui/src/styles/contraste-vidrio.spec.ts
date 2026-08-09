@@ -9,7 +9,7 @@ import {
   leerFuente,
   resolverToken,
   tokensDeTema,
-} from './superficies';
+} from '../../testing/superficies';
 
 /**
  * Contraste de la tinta sobre las superficies REALES del sistema (§13.3.9).

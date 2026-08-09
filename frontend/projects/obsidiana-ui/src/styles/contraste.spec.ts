@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contraste } from '../lib/services/color';
 import { OG_FONDO_RESPALDO } from '../lib/services/theme.service';
-import { extraerBloqueClaro, resolverToken, tokensDeTema } from './superficies';
+import { extraerBloqueClaro, resolverToken, tokensDeTema } from '../../testing/superficies';
 
 /**
  * Tokens que se usan como TEXTO o como línea fina y deben cumplir AA (4.5:1)

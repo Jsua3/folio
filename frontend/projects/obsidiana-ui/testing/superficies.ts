@@ -13,6 +13,19 @@
  * Angular tanto aquí (`fundacion/obsidiana-ui`) como dentro de cada proyecto
  * (`<Proyecto>/frontend`): en los dos casos la librería cuelga de
  * `projects/obsidiana-ui`. Eso deja el arnés listo para viajar (§13.3.4).
+ *
+ * POR QUÉ VIVE EN `testing/` Y NO EN `src/` — no lo muevas de vuelta.
+ * `src/` de la librería tiene que ser seguro para navegador, porque los cinco
+ * proyectos lo compilan DESDE FUENTE dentro de su app: su
+ * `projects/app/tsconfig.app.json` hace
+ * `include: ["src/**\/*.ts", "../obsidiana-ui/src/**\/*.ts"]` con
+ * `"types": []`, y sólo excluye `*.spec.ts`. Este archivo no es un spec, así
+ * que estando en `src/` entraba en esa compilación y sus `node:fs`/`node:path`
+ * y su `process` rompían `npm run build` de las cinco apps con
+ * `TS2307`/`TS2591` — lo hicieron durante todo `fundacion-v1.3` (D-076).
+ * Ningún gate de la fundación podía verlo: `ng build obsidiana-ui` sólo
+ * compila lo alcanzable desde `public-api.ts` (esto no se exporta) y la app
+ * `lab` incluye únicamente su propio `src/`, nunca el de la librería.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

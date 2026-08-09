@@ -1,8 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Directive, ElementRef, OnDestroy, OnInit, booleanAttribute, inject, input } from '@angular/core';
 
-let refractFilterInstalled = false;
-
 /**
  * Superficie Liquid Glass (§3.3): capa de refracción SVG (feTurbulence + feDisplacementMap)
  * con degradación elegante, specular que sigue el cursor vía --mx/--my (luz, no movimiento)
@@ -48,25 +46,27 @@ export class GlassDirective implements OnInit, OnDestroy {
     this.el.nativeElement.removeEventListener('pointermove', this.onMove);
   }
 
-  /** Filtro de refracción compartido, instalado una sola vez por documento. */
+  /**
+   * Filtros de refracción compartidos, instalados una sola vez por documento.
+   * Son DOS porque el sustrato cambia de signo entre temas y el mismo
+   * desplazamiento se percibe más duro sobre fondo claro (scale 6 → 4);
+   * el CSS conmuta con url(#…) según [data-og-tema]. El DOM es la única
+   * fuente de verdad de "¿ya está instalado?": sin flag de módulo en
+   * paralelo que pueda desincronizarse de él.
+   */
   private installRefractFilter(): void {
-    if (refractFilterInstalled || this.document.getElementById('og-refract')) {
-      refractFilterInstalled = true;
-      return;
-    }
+    if (this.document.getElementById('og-refract-oscuro')) return;
     const svg = this.document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('width', '0');
     svg.setAttribute('height', '0');
     svg.setAttribute('aria-hidden', 'true');
     svg.style.position = 'absolute';
-    svg.innerHTML = `
-      <defs>
-        <filter id="og-refract" x="-10%" y="-10%" width="120%" height="120%">
+    const filtro = (id: string, scale: number) => `
+        <filter id="${id}" x="-10%" y="-10%" width="120%" height="120%">
           <feTurbulence type="fractalNoise" baseFrequency="0.9 0.6" numOctaves="2" seed="7" result="noise"/>
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G"/>
-        </filter>
-      </defs>`;
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>`;
+    svg.innerHTML = `<defs>${filtro('og-refract-oscuro', 6)}${filtro('og-refract-claro', 4)}</defs>`;
     this.document.body.appendChild(svg);
-    refractFilterInstalled = true;
   }
 }

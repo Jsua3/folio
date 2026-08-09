@@ -12,12 +12,15 @@
 html {
   color-scheme: dark;
 }
+[data-og-tema='claro'] {
+  color-scheme: light;
+}
 
 body {
   margin: 0;
   background:
-    radial-gradient(1200px 800px at 80% -10%, rgba(214, 181, 124, 0.06), transparent 60%),
-    radial-gradient(900px 700px at -10% 100%, rgba(125, 147, 168, 0.05), transparent 55%),
+    radial-gradient(1200px 800px at 80% -10%, var(--og-halo-1), transparent 60%),
+    radial-gradient(900px 700px at -10% 100%, var(--og-halo-2), transparent 55%),
     linear-gradient(var(--og-bg-1), var(--og-bg-0));
   background-attachment: fixed;
   color: var(--og-ink);
@@ -34,24 +37,32 @@ h1, h2, h3, h4 {
   color: var(--og-ink);
   em, i {
     font-style: italic;                 /* itálicas Fraunces para énfasis */
-    color: var(--og-tint-accent);
+    color: var(--og-tint-accent-text, var(--og-gold-text));
   }
 }
 
+/* El fallback es --og-gold-text, no --og-tint-accent: --og-tint-accent-text
+   SOLO existe cuando ThemeService pinta un tinte. Una app que no fije ninguno
+   (Atrio lo documenta) caía por el fallback al tinte crudo y dejaba enlaces y
+   énfasis a 1.54:1 sobre el papel. --og-gold-text es el rol de TINTA y ya
+   cumple AA en los dos temas por contrato (contraste.spec.ts). */
 a {
-  color: var(--og-tint-accent);
+  color: var(--og-tint-accent-text, var(--og-gold-text));
   text-decoration: none;
 }
 
 /* Accesibilidad: anillo dorado en foco por teclado (§1.4) */
 :focus-visible {
-  outline: 2px solid var(--og-gold);
+  outline: 2px solid var(--og-focus);
   outline-offset: 2px;
   border-radius: 6px;
 }
 
 ::selection {
   background: rgba(214, 181, 124, 0.28);
+}
+[data-og-tema='claro'] ::selection {
+  background: rgba(214, 181, 124, 0.45);
 }
 
 /* ---------- Superficie de vidrio (la aplica [ogGlass]) ---------- */
@@ -60,8 +71,8 @@ a {
   background: var(--og-glass-bg);
   border: 1px solid var(--og-glass-border);
   border-radius: var(--og-radius);
-  backdrop-filter: blur(var(--og-glass-blur)) saturate(1.25);
-  -webkit-backdrop-filter: blur(var(--og-glass-blur)) saturate(1.25);
+  backdrop-filter: blur(var(--og-glass-blur)) saturate(var(--og-glass-saturate));
+  -webkit-backdrop-filter: blur(var(--og-glass-blur)) saturate(var(--og-glass-saturate));
   box-shadow:
     var(--og-shadow-ambient),
     var(--og-shadow-contact),
@@ -82,12 +93,19 @@ a {
   border-radius: inherit;
   pointer-events: none;
   opacity: 0.5;
-  background: linear-gradient(115deg, rgba(255, 251, 243, 0.05), transparent 45%, rgba(255, 251, 243, 0.03));
-  filter: url(#og-refract);
+  background: linear-gradient(115deg, var(--og-refract), transparent 45%, var(--og-refract-fin));
+  filter: url(#og-refract-oscuro);
 }
 
-@supports not (filter: url('#og-refract')) {
-  .og-glass__refract { filter: none; }
+[data-og-tema='claro'] .og-glass__refract {
+  filter: url(#og-refract-claro);
+}
+
+@supports not (filter: url('#og-refract-oscuro')) {
+  .og-glass__refract,
+  [data-og-tema='claro'] .og-glass__refract {
+    filter: none;
+  }
 }
 
 /* Specular: luz que sigue el cursor (--mx/--my los fija [ogGlass]).
@@ -98,10 +116,11 @@ a {
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
+  mix-blend-mode: var(--og-specular-blend);
   transition: opacity var(--og-t-veil) var(--og-soft);
   background: radial-gradient(
     280px circle at calc(var(--mx, 50) * 1%) calc(var(--my, 50) * 1%),
-    rgba(255, 251, 243, 0.09),
+    var(--og-specular),
     transparent 60%
   );
 }
@@ -120,16 +139,16 @@ a {
 .og-glass--hoverable:hover {
   background: var(--og-glass-bg-strong);
   box-shadow:
-    0 22px 56px -12px rgba(0, 0, 0, 0.6),
+    var(--og-shadow-hover),
     var(--og-shadow-contact),
-    inset 0 1px 0 0 rgba(255, 251, 243, 0.34),
+    var(--og-inset-top-hover),
     var(--og-inset-bottom);
 }
 
 /* ---------- Scrollbar sobria ---------- */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(var(--og-glass-tint), 0.14);
+  background: var(--og-glass-border);
   border-radius: 8px;
   border: 2px solid transparent;
   background-clip: content-box;

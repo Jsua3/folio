@@ -10,7 +10,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     .og-skeleton {
       display: block;
       background: var(--og-glass-bg);
-      border: 1px solid rgba(var(--og-glass-tint), 0.07);
+      border: 1px solid var(--og-glass-border);   /* borde: cambia de signo */
       position: relative;
       overflow: hidden;
     }
@@ -19,7 +19,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       position: absolute;
       inset: 0;
       transform: translateX(-100%);
-      background: linear-gradient(100deg, transparent 30%, rgba(255, 251, 243, 0.07) 50%, transparent 70%);
+      background: linear-gradient(100deg, transparent 30%, var(--og-shimmer) 50%, transparent 70%);
       animation: og-shimmer 1.8s var(--og-water-inout) infinite;
     }
     @keyframes og-shimmer {

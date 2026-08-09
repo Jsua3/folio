@@ -35,27 +35,38 @@ import { ChangeDetectionStrategy, Component, computed, input, model, numberAttri
     :host { display: block; }
     .og-slider__head { display: flex; justify-content: space-between; margin-bottom: 8px; }
     .og-slider__label { color: var(--og-ink-dim); font-size: 0.85rem; }
-    .og-slider__value { color: var(--og-gold); font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+    .og-slider__value { color: var(--og-gold-text); font-variant-numeric: tabular-nums; font-size: 0.85rem; }
     .og-slider__range {
       appearance: none;
       width: 100%;
       height: 8px;
       border-radius: 999px;
+      /* El tramo relleno es champagne (el mismo en los dos temas) y el que
+         falta es --og-fill-muted, que sí cambia de signo: con el tinte crudo
+         la pista sin rellenar desaparecía sobre papel.
+
+         Y la parada del gradiente es var(--fill) a secas: --fill YA viene con
+         unidad, porque el binding es [style.--fill.%] y escribe "64%". El
+         calc(var(--fill) * 1%) que había aquí resolvía a calc(64% * 1%)
+         —porcentaje por porcentaje, inválido—, así que el navegador tiraba la
+         declaración background ENTERA y la pista se quedaba sin gradiente: el
+         slider nunca mostró cuánto llevaba relleno. Defecto preexistente,
+         encontrado en la verificación visual de esta revisión. */
       background:
-        linear-gradient(90deg, var(--og-gold) calc(var(--fill) * 1%), rgba(var(--og-glass-tint), 0.1) calc(var(--fill) * 1%));
+        linear-gradient(90deg, var(--og-gold) var(--fill), var(--og-fill-muted) var(--fill));
       border: 1px solid var(--og-glass-border);
       box-shadow: var(--og-inset-bottom);
       cursor: pointer;
     }
-    .og-slider__range:focus-visible { outline: 2px solid var(--og-gold); outline-offset: 4px; }
+    .og-slider__range:focus-visible { outline: 2px solid var(--og-focus); outline-offset: 4px; }
     .og-slider__range::-webkit-slider-thumb {
       appearance: none;
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: var(--og-ink);
+      background: var(--og-knob);
       border: 1px solid var(--og-glass-border);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 251, 243, 0.35);
+      box-shadow: var(--og-shadow-contact), var(--og-inset-top);
       transition: transform var(--og-t-settle) var(--og-water-out);
       will-change: transform;
     }
@@ -67,7 +78,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model, numberAttri
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: var(--og-ink);
+      background: var(--og-knob);
       border: 1px solid var(--og-glass-border);
       transition: transform var(--og-t-settle) var(--og-water-out);
     }

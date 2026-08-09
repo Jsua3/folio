@@ -37,6 +37,7 @@ export * from './lib/components/progress-liquid.component';
 export * from './lib/components/skeleton.component';
 export * from './lib/components/empty-state.component';
 export * from './lib/components/stepper.component';
+export * from './lib/components/menu.component';
 
 // Playground interno (/_lab, solo DEMO_MODE)
 export * from './lib/lab/lab-page.component';

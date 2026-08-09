@@ -30,7 +30,10 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
       gap: 6px;
       padding: 40px 24px;
       border-radius: var(--og-radius);
-      border: 1.5px dashed rgba(var(--og-glass-tint), 0.22);
+      /* Borde: --og-glass-border, que cambia de signo. El tinte crudo dejaba
+         invisible sobre papel la zona de arrastre — el momento firma de
+         Savia. El estado --over ya sube el énfasis con --og-gold-text. */
+      border: 1.5px dashed var(--og-glass-border);
       background: var(--og-glass-bg);
       backdrop-filter: blur(var(--og-glass-blur));
       cursor: pointer;
@@ -40,7 +43,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
     }
     .og-drop:hover { background: var(--og-glass-bg-strong); }
     .og-drop--over {
-      border-color: var(--og-gold);
+      border-color: var(--og-gold-text);
       background: rgba(214, 181, 124, 0.08);
       animation: og-drop-wave 1.6s var(--og-water-inout) infinite;
     }
@@ -55,7 +58,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
       cursor: pointer;
     }
     .og-drop__input:focus-visible ~ .og-drop__title { text-decoration: underline; }
-    .og-drop__icon { font-size: 1.6rem; color: var(--og-gold); }
+    .og-drop__icon { font-size: 1.6rem; color: var(--og-gold-text); }
     .og-drop__title { font-size: 0.95rem; color: var(--og-ink); }
     .og-drop__hint { font-size: 0.78rem; color: var(--og-ink-faint); }
     @media (prefers-reduced-motion: reduce) {

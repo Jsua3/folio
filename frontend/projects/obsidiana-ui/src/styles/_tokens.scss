@@ -7,11 +7,28 @@
   /* Base sobria */
   --og-bg-0: #0b0d10;
   --og-bg-1: #12151b;
+  /* --og-ink-dim y --og-ink-faint se calibran contra las superficies REALES
+     donde se apoyan (contraste-vidrio.spec.ts), no contra --og-bg-0. Medir
+     contra el fondo de página era medir la superficie MÁS FAVORABLE del
+     sistema: casi toda la tinta de Obsidiana vive sobre vidrio, que compone
+     con lo que tiene debajo en vez de taparlo, y el fondo además no es un
+     color sino una banda (degradado + dos halos, con attachment fixed, así
+     que al hacer scroll cualquier tarjeta pasa por debajo de todos sus
+     puntos). --og-ink-faint venía de D-052 con 4,59:1 sobre --og-bg-0 y un
+     presupuesto de luminancia de 0,001 hasta romper AA: cualquier
+     composición lo agotaba. Los dos suben por el camino más corto —mismo
+     hue, misma saturación, sólo L*, calculado con lib/services/color.ts— y la
+     jerarquía de tres escalones sobrevive: 15,79 / 8,49 / 6,25 sobre bg-0. */
   --og-ink: #ece7dd;
-  --og-ink-dim: #9aa1a8;
-  --og-ink-faint: #6b7278;
+  --og-ink-dim: #a6acb2;   /* era #9aa1a8: 3,97:1 sobre la pastilla de cita de og-chat */
+  --og-ink-faint: #8c9398; /* era #747c82: 3,34:1 sobre un solo vidrio en la franja del halo */
 
-  /* Acento único */
+  /* Acento único — triada del RELLENO champagne (og-gold, og-gold-deep,
+     og-gold-ink): las tres son el mismo botón/pista/indicador solido y
+     valen IGUAL en los dos temas — nunca se redefinen bajo
+     [data-og-tema='claro']. Lo que se desdobla por tema es --og-gold-text
+     (el acento usado como TEXTO/tinta, no como relleno). Ver
+     contraste.spec.ts, "triada del relleno no se desdobla por tema". */
   --og-gold: #d6b57c;
   --og-gold-deep: #a9855a;
   --og-gold-ink: #241c10;        /* texto sobre botones champagne */
@@ -21,6 +38,10 @@
   --og-glass-bg: rgba(var(--og-glass-tint), 0.055);
   --og-glass-bg-strong: rgba(var(--og-glass-tint), 0.10);
   --og-glass-border: rgba(var(--og-glass-tint), 0.14);
+  /* Borde reforzado: el realce de hover de og-input, que antes subía el FONDO
+     a --og-glass-bg-strong y por eso costaba contraste (contraste-vidrio.spec.ts).
+     Depende del tema porque el borde cambia de signo, igual que --og-glass-border. */
+  --og-glass-border-fuerte: rgba(var(--og-glass-tint), 0.24);
   --og-glass-blur: 20px;
   --og-radius: 24px;
 
@@ -29,17 +50,60 @@
   --og-shadow-contact: 0 2px 10px -2px rgba(0, 0, 0, 0.4);
   --og-inset-top: inset 0 1px 0 0 rgba(255, 251, 243, 0.28);
   --og-inset-bottom: inset 0 -1px 0 0 rgba(0, 0, 0, 0.18);
+  /* Color puro de sombra (sin geometría): lo usan button/sheet/topbar para su
+     propia sombra de hover/compactación/panel, que conservan cada una su
+     forma (offsets y blur propios) porque codifican dirección — el sheet
+     sube desde abajo — y no se pueden sustituir por --og-shadow-ambient. Lo
+     que cambiaba de sentido por tema era el COLOR, no la forma (D-051). */
+  --og-shadow-color: rgba(0, 0, 0, 0.55);
 
-  /* Tinte por proyecto/tenant (lo gestiona ThemeService) */
+  /* Tinte por proyecto/tenant (lo gestiona ThemeService). Es un token de
+     RELLENO —misma arquitectura que --og-gold— y NO se redefine por tema:
+     su pareja de tinta es --og-tint-accent-text, que ThemeService deriva en
+     caliente con derivarLegible() contra el fondo del tema activo. Por eso
+     este token no está en SOBRE_FONDO_AA: no es texto. Lo que lo protege es
+     una regla estructural en roles-de-token.spec.ts que prohíbe usarlo crudo
+     como `color:`. Su único consumidor como relleno es el agua del anillo de
+     og-progress-liquid — el momento firma de Cauce. */
   --og-tint-accent: var(--og-gold);
+
+  /* Acento como TEXTO — se desdobla por rol: --og-gold es relleno, esto es tinta */
+  --og-gold-text: #d6b57c;
+
+  /* Roles que codifican el signo del tema (antes literales dispersos) */
+  --og-glass-saturate: 1.25;
+  --og-veil: rgba(6, 8, 10, 0.55);
+  --og-veil-blur: 8px;
+  --og-surface-solid: rgba(11, 13, 16, 0.72);
+  --og-specular: rgba(255, 251, 243, 0.09);
+  --og-specular-blend: normal;
+  --og-shimmer: rgba(255, 251, 243, 0.07);
+  --og-refract: rgba(255, 251, 243, 0.05);
+  --og-refract-fin: rgba(255, 251, 243, 0.03);
+  --og-shadow-hover: 0 22px 56px -12px rgba(0, 0, 0, 0.6);
+  --og-inset-top-hover: inset 0 1px 0 0 rgba(255, 251, 243, 0.34);
+  --og-knob: #ece7dd;
+  --og-grid: rgba(255, 251, 243, 0.07);
+  /* Relleno tenue de UI SOBRE vidrio: pista sin rellenar del slider y del
+     stepper, hover de fila de la tabla densa, asa del og-sheet. No confundir
+     con --og-glass-bg (la superficie del vidrio) ni con --og-glass-border (la
+     línea). Existe porque estos sitios usaban `rgba(var(--og-glass-tint), α)`
+     en crudo, y --og-glass-tint es casi blanco en los DOS temas: sobre papel
+     desaparecían. Un rol, un valor por tema, y el signo lo decide el tema. */
+  --og-fill-muted: rgba(255, 251, 243, 0.12);
+  --og-focus: var(--og-gold);
+  --og-halo-1: rgba(214, 181, 124, 0.06);
+  --og-halo-2: rgba(125, 147, 168, 0.05);
 
   /* Dataviz sobria (orden fijo) */
   --og-dv-1: #d6b57c;  /* champagne */
   --og-dv-2: #7d93a8;  /* pizarra */
   --og-dv-3: #8ba888;  /* salvia */
-  --og-dv-4: #b07a5a;  /* cobre */
+  /* Era #b07a5a: 3,90:1 sobre el vidrio de la tarjeta de og-kpi, donde se usa
+     como TINTA (el delta negativo), no como relleno de gráfica. */
+  --og-dv-4: #b8876a;  /* cobre */
   --og-dv-5: #a8a67c;  /* oliva */
-  --og-dv-6: #6b7278;  /* neutro */
+  --og-dv-6: #868d94;  /* neutro — era #6b7278: 3.99:1 sobre grafito, incumplía AA */
 
   /* MOTION SPEC v2 — física de agua amortiguada.
      El agua real es pesada: UN solo sobrepaso (≤ 4%), el rebote se intuye. */
@@ -55,4 +119,87 @@
   /* Tipografía */
   --og-font-display: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
   --og-font-ui: 'Instrument Sans Variable', 'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ============================================================
+   Tema claro — RE-DERIVADO, no invertido (spec §3.2).
+   El fondo es el punto medio de la escala, no el extremo: si fuera
+   blanco puro no habría dónde poner un vidrio más blanco que el fondo.
+   En oscuro la profundidad la da la sombra y el borde es un detalle;
+   en claro la profundidad la da el BORDE y la sombra es un detalle.
+   ============================================================ */
+[data-og-tema='claro'] {
+  --og-bg-0: #e8e4da;
+  --og-bg-1: #f2efe7;
+  --og-ink: #1c1f24;
+  --og-ink-dim: #52585f;
+  /* En claro la escalera de vidrio AYUDA —aclara la superficie y la tinta es
+     oscura—, así que --og-ink-dim no necesita moverse. Lo que hace daño aquí
+     son las capas que OSCURECEN: el lavado champagne de og-upload-drop con un
+     archivo encima y el de la fila activa de la ⌘K. Contra ésas se calibra.
+     Era #61666d: 4,11:1 sobre og-upload-drop en --over, el momento firma de
+     Savia, que sólo aparece cuando el usuario está mirando. */
+  --og-ink-faint: #5b6067;
+
+  /* --og-gold y --og-gold-deep NO cambian aqui: la triada del relleno
+     (og-gold, og-gold-deep, og-gold-ink, declarada en :root) funciona
+     igual en los dos temas porque encima siempre va --og-gold-ink, que
+     ya es oscuro. Redefinir --og-gold-deep aqui produciria un degradado
+     que termina en marron y se lee como un bisel de boton de 2008 sobre
+     el papel claro — ya paso una vez, no lo repitas. Lo que SI se
+     desdobla por tema es --og-gold-text (el acento como texto/tinta). */
+  /* Era #7d5c34: 4,32:1 sobre el lavado champagne de og-upload-drop en
+     --over, que es oro sobre oro — la peor superficie del tema claro. */
+  --og-gold-text: #795933;
+
+  /* --og-tint-accent tampoco se redefine aquí, por la misma razón que
+     --og-gold-deep (D-038) — es RELLENO. Se intentó una vez (para que enlaces y
+     kickers sin tinte aplicado dejaran de dar 1,54:1) y el precio fue teñir
+     de marrón el agua del anillo líquido, que es su único consumidor real
+     como relleno y el momento firma de Cauce. El defecto de legibilidad
+     estaba en el `var()` de respaldo de esos usos —que ahora cae en
+     --og-gold-text, no en el tinte crudo—, no en el valor del token. */
+
+  --og-glass-tint: 255, 253, 250;
+  --og-glass-bg: rgba(var(--og-glass-tint), 0.55);
+  --og-glass-bg-strong: rgba(var(--og-glass-tint), 0.75);
+  --og-glass-border: rgba(28, 31, 36, 0.12);   /* cambia de signo */
+  --og-glass-border-fuerte: rgba(28, 31, 36, 0.22);
+  --og-glass-saturate: 1.7;                    /* el blur separa menos en claro */
+
+  --og-shadow-ambient: 0 18px 56px -16px rgba(28, 31, 36, 0.1);
+  --og-shadow-contact: 0 2px 8px -2px rgba(28, 31, 36, 0.06);
+  --og-shadow-hover: 0 24px 64px -16px rgba(28, 31, 36, 0.14);
+  --og-inset-top: inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+  --og-inset-top-hover: inset 0 1px 0 0 rgba(255, 255, 255, 1);
+  --og-inset-bottom: inset 0 -1px 0 0 rgba(28, 31, 36, 0.05);
+  /* Sobre papel una sombra negra al 55% se lee como grasa, no como
+     profundidad — mismo color que --og-shadow-ambient claro (D-051). */
+  --og-shadow-color: rgba(28, 31, 36, 0.1);
+
+  --og-veil: rgba(28, 31, 36, 0.28);
+  --og-veil-blur: 8px;
+  --og-surface-solid: rgba(242, 239, 231, 0.86);
+  --og-specular: rgba(255, 255, 255, 0.55);
+  --og-specular-blend: overlay;   /* sobre papel cálido sigue siendo LUZ */
+  --og-shimmer: rgba(255, 255, 255, 0.85);
+  --og-refract: rgba(28, 31, 36, 0.035);
+  --og-refract-fin: rgba(28, 31, 36, 0.021);
+  --og-knob: #ffffff;
+  --og-grid: rgba(28, 31, 36, 0.08);
+  /* Tinta sobre papel rinde algo más por unidad de alfa que luz sobre
+     grafito, así que 0.09 aquí pesa como 0.12 allá. */
+  --og-fill-muted: rgba(28, 31, 36, 0.09);
+  --og-focus: var(--og-gold-text);
+  --og-halo-1: rgba(169, 133, 90, 0.07);
+  --og-halo-2: rgba(74, 96, 118, 0.06);
+
+  /* Rampa dataviz re-derivada: se conserva hue y orden, baja L* hasta cruzar AA.
+     Invertirla no sirve — sobre papel dv-1, dv-3 y dv-5 colapsan al mismo gris cálido. */
+  --og-dv-1: #7d5c34;
+  --og-dv-2: #4a6076;
+  --og-dv-3: #4c6a49;
+  --og-dv-4: #8a563a;
+  --og-dv-5: #62603a;
+  --og-dv-6: #4d5359;
 }

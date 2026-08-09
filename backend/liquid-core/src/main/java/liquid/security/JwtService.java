@@ -94,6 +94,39 @@ public class JwtService {
         );
     }
 
+    /**
+     * Devuelve el jti del refresh token, validando firma y expiracion.
+     *
+     * Existe para una sola cosa: que el cambio de contrasena pueda revocar las
+     * DEMAS sesiones y dejar viva la que esta haciendo la peticion. El access
+     * token no sirve para identificarla —no lleva ningun hilo hacia su refresh—,
+     * pero la cookie del refresh se emite con Path=/api/auth, asi que tambien
+     * llega a /api/auth/me/password y el controlador puede pasarla aqui.
+     *
+     * Se valida la firma a proposito: los proyectos leen el jti del logout sin
+     * validarla, y para logout da igual (revocar de mas es inocuo), pero aqui la
+     * consecuencia es la contraria —preservar una sesion— y esa si hay que
+     * ganarsela.
+     */
+    public String refreshJti(String refreshToken) {
+        /*
+         * Guard de entrada: sin el, un token nulo o en blanco cae en
+         * parse() y esta lanza IllegalArgumentException (io.jsonwebtoken.lang.Assert.hasText),
+         * no JwtException. El manejador global solo mapea JwtException/AccessDeniedException
+         * a 401/403; el resto cae en el catch-all de Exception y responde 500.
+         * Aqui la falta de token es, en esencia, un problema de autenticacion:
+         * debe caer en la misma familia que un token invalido o caducado.
+         */
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new JwtException("Se esperaba un refresh token");
+        }
+        Claims claims = parse(refreshToken);
+        if (!TYPE_REFRESH.equals(claims.get(CLAIM_TYPE, String.class))) {
+            throw new JwtException("El token recibido no es un refresh token");
+        }
+        return claims.getId();
+    }
+
     private String buildAccessToken(AuthPrincipal principal) {
         Instant now = clock.instant();
         var builder = Jwts.builder()

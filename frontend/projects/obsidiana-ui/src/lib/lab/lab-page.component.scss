@@ -10,6 +10,61 @@
   gap: 72px;
 }
 
+/* Interruptor de tema: fijo y siempre alcanzable — el coordinador recorre
+   TODO el inventario alternando entre oscuro/claro/automático, así que no
+   puede depender del scroll. Por debajo de og-command-bar (100) pero por
+   encima de og-toast (90), modal/sheet (80), menu (70) y topbar/tabs (60). */
+.lab__tema {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 96;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  max-width: calc(100vw - 24px);
+  border-radius: 999px;
+  background: var(--og-glass-bg-strong);
+  border: 1px solid var(--og-glass-border);
+  backdrop-filter: blur(var(--og-glass-blur)) saturate(var(--og-glass-saturate));
+  box-shadow: var(--og-shadow-ambient), var(--og-shadow-contact), var(--og-inset-top), var(--og-inset-bottom);
+  font-size: 0.78rem;
+}
+
+.lab__tema-etiqueta {
+  color: var(--og-ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+}
+
+.lab__tema-btn {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  padding: 6px 12px;
+  min-height: 32px;
+  border-radius: 999px;
+  color: var(--og-ink-dim);
+  transition: color var(--og-t-veil) var(--og-soft), background-color var(--og-t-veil) var(--og-soft);
+
+  &:hover { color: var(--og-ink); }
+  &:focus-visible { outline: 2px solid var(--og-focus); outline-offset: 2px; }
+
+  &--activo {
+    color: var(--og-gold-ink);
+    background: var(--og-gold);
+  }
+}
+
+.lab__tema-efectivo {
+  color: var(--og-ink-faint);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
 .lab__navlink {
   all: unset;
   cursor: pointer;
@@ -17,14 +72,17 @@
   transition: color var(--og-t-veil) var(--og-soft);
 
   &:hover { color: var(--og-ink); }
-  &:focus-visible { outline: 2px solid var(--og-gold); border-radius: 6px; }
+  &:focus-visible { outline: 2px solid var(--og-focus); border-radius: 6px; }
 }
 
 .lab__kicker {
   font-size: 0.78rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--og-tint-accent);
+  /* Mismo contrato que enlaces y énfasis en obsidiana.scss: el kicker es
+     TINTA, así que va por --og-tint-accent-text con --og-gold-text de
+     respaldo. El tinte crudo se reservaba para rellenos y aquí daba 1.54:1. */
+  color: var(--og-tint-accent-text, var(--og-gold-text));
   margin: 0 0 6px;
 }
 
@@ -135,6 +193,69 @@
   font-size: 0.82rem;
 }
 
+/* og-menu · disparador tipo avatar */
+.lab__avatar {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--og-gold-ink);
+  background: linear-gradient(180deg, var(--og-gold), var(--og-gold-deep));
+  transition: filter var(--og-t-react) var(--og-soft);
+
+  /* Sin :focus-visible propio: el avatar es contenido NO interactivo
+     proyectado en [og-menu-trigger] — el foco lo recibe el disparador de
+     og-menu, que lo envuelve y ya pinta su anillo. */
+  &:hover { filter: brightness(1.06); }
+}
+
+.lab__menu-panel {
+  display: grid;
+  gap: 2px;
+}
+
+.lab__menu-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: var(--og-ink);
+  text-decoration: none;
+  font-size: 0.88rem;
+  transition: background-color var(--og-t-veil) var(--og-soft);
+
+  &:hover { background: var(--og-glass-bg); }
+  &:focus-visible { outline: 2px solid var(--og-focus); outline-offset: 2px; }
+}
+
+/*
+ * Marco de "telefono" para la demo de og-tabs-bottom: transform crea un
+ * containing block nuevo para descendientes position:fixed (CSS Transforms
+ * §Consecuencias), asi que el pill de la demo queda preso aqui adentro en
+ * vez de pegarse al viewport real — donde ya vive la barra de nav de
+ * verdad del lab (misma posicion fixed) y se solaparian por debajo de
+ * 768px. Por encima de 768px og-tabs-bottom se oculta sola (regla propia
+ * del componente): hay que angostar la ventana para ejercitar esta demo.
+ */
+.lab__telefono {
+  position: relative;
+  transform: translateZ(0);
+  overflow: hidden;
+  width: min(390px, 100%);
+  height: 560px;
+  margin: 0 auto;
+  border-radius: 32px;
+  border: 1px solid var(--og-glass-border);
+  background: var(--og-bg-1);
+}
+
 /* scrollytelling: sección alta con panel pineado */
 .lab__story {
   height: 220vh;
@@ -160,7 +281,7 @@
   height: 6px;
   margin-top: 18px;
   border-radius: 999px;
-  background: rgba(var(--og-glass-tint), 0.1);
+  background: var(--og-fill-muted);   /* pista sin rellenar: mismo rol que el slider */
   overflow: hidden;
 }
 
@@ -178,7 +299,7 @@
   color: var(--og-ink-faint);
   font-size: 0.8rem;
 
-  code { color: var(--og-gold); }
+  code { color: var(--og-gold-text); }
 }
 
 /* Fila de ítems: la razón de existir de size="ancho". */
@@ -191,8 +312,10 @@
 }
 
 @media (max-width: 860px) {
-  .lab { gap: 56px; padding-top: 32px; }
+  .lab { gap: 56px; padding-top: 76px; } /* deja sitio al interruptor de tema, fijo arriba */
   .lab__fila-item { grid-template-columns: 1fr 1fr; }
   .lab__hero { grid-template-columns: 1fr; min-height: unset; }
   .lab__grid--2, .lab__grid--3 { grid-template-columns: 1fr; }
+  .lab__tema { font-size: 0.72rem; padding: 6px 10px; gap: 6px; }
+  .lab__tema-etiqueta { display: none; } /* espacio angosto: los tres botones + "viendo" ya son suficiente contexto */
 }

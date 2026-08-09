@@ -26,8 +26,8 @@ import { ChangeDetectionStrategy, Component, input, model } from '@angular/core'
     .og-sheet__backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(6, 8, 10, 0.55);
-      backdrop-filter: blur(8px);
+      background: var(--og-veil);
+      backdrop-filter: blur(var(--og-veil-blur));
       animation: og-sheet-veil var(--og-t-veil) var(--og-soft) both;
     }
     .og-sheet__panel {
@@ -39,11 +39,14 @@ import { ChangeDetectionStrategy, Component, input, model } from '@angular/core'
       overflow: auto;
       padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
       border-radius: 26px 26px 0 0;
-      background: var(--og-glass-bg-strong);
+      /* Panel que TAPA contenido vivo, igual que og-modal y el listbox
+         portado de og-select: --og-surface-solid, no vidrio fuerte apilado.
+         Ver contraste-vidrio.spec.ts. */
+      background: var(--og-surface-solid);
       border: 1px solid var(--og-glass-border);
       border-bottom: none;
-      backdrop-filter: blur(var(--og-glass-blur)) saturate(1.25);
-      box-shadow: 0 -18px 48px -18px rgba(0, 0, 0, 0.6), var(--og-inset-top);
+      backdrop-filter: blur(var(--og-glass-blur)) saturate(var(--og-glass-saturate));
+      box-shadow: 0 -18px 48px -18px var(--og-shadow-color), var(--og-inset-top);
       animation: og-sheet-rise var(--og-t-settle) var(--og-water-out) both;
       will-change: transform;
     }
@@ -52,7 +55,9 @@ import { ChangeDetectionStrategy, Component, input, model } from '@angular/core'
       height: 5px;
       margin: 6px auto 12px;
       border-radius: 999px;
-      background: rgba(var(--og-glass-tint), 0.22);
+      /* Forma rellena (no borde) => --og-fill-muted. Baja de 0.22 a 0.12 en
+         oscuro: el asa se lee igual y, sobre papel, por fin se ve. */
+      background: var(--og-fill-muted);
     }
     .og-sheet__title { margin: 0 0 12px; font-size: 1.15rem; }
     @keyframes og-sheet-rise {

@@ -42,8 +42,8 @@ export type ModalSize = 'normal' | 'ancho';
     .og-modal__backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(6, 8, 10, 0.55);
-      backdrop-filter: blur(8px);
+      background: var(--og-veil);
+      backdrop-filter: blur(var(--og-veil-blur));
       animation: og-modal-veil var(--og-t-veil) var(--og-soft) both;
     }
     .og-modal__panel {
@@ -53,9 +53,17 @@ export type ModalSize = 'normal' | 'ancho';
       overflow: auto;
       padding: 22px 24px;
       border-radius: var(--og-radius);
-      background: var(--og-glass-bg-strong);
+      /* --og-surface-solid, no --og-glass-bg-strong, por la misma regla que ya
+         justificaba el listbox portado de og-select y la cabecera pegajosa de
+         og-table: son superficies que deben TAPAR contenido vivo. Un panel de
+         modal lo es por definición. Además es lo que arregla la pila más
+         profunda del sistema: velo + panel de vidrio + control de vidrio
+         apilaba tres capas aditivas y dejaba el placeholder de un og-input a
+         2,89:1 en oscuro. El vidrio sigue siendo vidrio — 28% translúcido, con
+         su blur, su saturate y su stack de sombras. Ver contraste-vidrio.spec.ts. */
+      background: var(--og-surface-solid);
       border: 1px solid var(--og-glass-border);
-      backdrop-filter: blur(var(--og-glass-blur)) saturate(1.25);
+      backdrop-filter: blur(var(--og-glass-blur)) saturate(var(--og-glass-saturate));
       box-shadow: var(--og-shadow-ambient), var(--og-shadow-contact), var(--og-inset-top), var(--og-inset-bottom);
       animation: og-modal-enter var(--og-t-move) var(--og-water-out) both;
       will-change: transform, opacity;
@@ -78,7 +86,7 @@ export type ModalSize = 'normal' | 'ancho';
       transition: color var(--og-t-veil) var(--og-soft), background-color var(--og-t-veil) var(--og-soft);
     }
     .og-modal__close:hover { color: var(--og-ink); background: var(--og-glass-bg-strong); }
-    .og-modal__close:focus-visible { outline: 2px solid var(--og-gold); }
+    .og-modal__close:focus-visible { outline: 2px solid var(--og-focus); }
     @keyframes og-modal-enter {
       from { transform: scale(0.96); opacity: 0; }
       to { transform: scale(1); opacity: 1; }

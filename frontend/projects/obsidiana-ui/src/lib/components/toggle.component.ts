@@ -35,7 +35,7 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input, model } fr
       cursor: pointer;
       border-radius: 999px;
     }
-    .og-toggle:focus-visible { outline: 2px solid var(--og-gold); outline-offset: 2px; }
+    .og-toggle:focus-visible { outline: 2px solid var(--og-focus); outline-offset: 2px; }
     .og-toggle:disabled { opacity: 0.45; cursor: not-allowed; }
     .og-toggle__track {
       position: absolute;
@@ -57,8 +57,8 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input, model } fr
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: var(--og-ink);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      background: var(--og-knob);
+      box-shadow: var(--og-shadow-contact);
       /* viaje en dos fases: estira en ruta (keyframe implícito por transición encadenada) */
       transition: transform var(--og-t-settle) var(--og-water-out);
       will-change: transform;

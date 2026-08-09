@@ -28,7 +28,14 @@ let liquidSeq = 0;
         </g>
         <circle cx="50" cy="50" r="46" class="og-liquid__rim" />
       </svg>
-      <div class="og-liquid__center">
+      <div class="og-liquid__center og-liquid__center--fuera" aria-hidden="true">
+        <span class="og-liquid__pct">{{ pct() }}%</span>
+        @if (label()) {
+          <span class="og-liquid__label">{{ label() }}</span>
+        }
+      </div>
+      <div class="og-liquid__center og-liquid__center--dentro" aria-hidden="true"
+           [style.clip-path]="'inset(' + waterY() + '% 0 0 0)'">
         <span class="og-liquid__pct">{{ pct() }}%</span>
         @if (label()) {
           <span class="og-liquid__label">{{ label() }}</span>
@@ -62,7 +69,7 @@ let liquidSeq = 0;
     }
     .og-liquid__rim {
       fill: none;
-      stroke: rgba(255, 251, 243, 0.16);
+      stroke: var(--og-glass-border);
       stroke-width: 1.5;
     }
     .og-liquid__center {
@@ -73,19 +80,26 @@ let liquidSeq = 0;
       justify-items: center;
       gap: 1px;
       text-align: center;
+      pointer-events: none;
     }
+    /* La capa de dentro se recorta al nivel del agua y transiciona con él:
+       no hay blend, así que el color es explícito y predecible en ambos temas. */
+    .og-liquid__center--dentro {
+      transition: clip-path var(--og-t-settle) var(--og-water-out);
+    }
+    .og-liquid__center--fuera .og-liquid__pct { color: var(--og-ink); }
+    .og-liquid__center--dentro .og-liquid__pct { color: var(--og-gold-ink); }
+    .og-liquid__center--fuera .og-liquid__label { color: var(--og-ink-dim); }
+    .og-liquid__center--dentro .og-liquid__label { color: var(--og-gold-ink); opacity: 0.75; }
     .og-liquid__pct {
       font-family: var(--og-font-display);
       font-size: 1.1rem;
       font-variant-numeric: tabular-nums;
-      color: var(--og-ink);
-      mix-blend-mode: difference;
     }
     .og-liquid__label {
       font-size: 0.62rem;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--og-ink-dim);
     }
     @media (prefers-reduced-motion: reduce) {
       .og-liquid__wave { animation: none; }

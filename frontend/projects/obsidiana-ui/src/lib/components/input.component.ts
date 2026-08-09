@@ -44,11 +44,18 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input, model } fr
       transition: border-color var(--og-t-veil) var(--og-soft), background-color var(--og-t-veil) var(--og-soft);
     }
     .og-field__control::placeholder { color: var(--og-ink-faint); }
-    .og-field__control:hover:not(:disabled) { background: var(--og-glass-bg-strong); }
+    /* Ni el hover ni el foco suben el FONDO a --og-glass-bg-strong, aunque es
+       lo que hacían: el campo ya se apoya sobre vidrio, y dentro de un modal
+       (velo + panel + control) esa capa de más era la superficie más clara
+       del sistema en tema oscuro — el placeholder, que sigue visible mientras
+       el campo está enfocado y vacío, caía a 2,52:1. Ninguna recalibración de
+       tinta lo salva: exigiría un --og-ink-faint más claro que --og-ink-dim e
+       invertiría la jerarquía. El realce se conserva donde no cuesta
+       contraste: el borde. Ver contraste-vidrio.spec.ts. */
+    .og-field__control:hover:not(:disabled) { border-color: var(--og-glass-border-fuerte); }
     .og-field__control:focus {
       outline: none;
-      border-color: var(--og-gold);
-      background: var(--og-glass-bg-strong);
+      border-color: var(--og-gold-text);
     }
     .og-field__control:disabled { opacity: 0.45; }
     .og-field__hint { font-size: 0.75rem; color: var(--og-ink-faint); }

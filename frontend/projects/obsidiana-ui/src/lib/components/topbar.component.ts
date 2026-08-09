@@ -37,7 +37,7 @@ import { ChangeDetectionStrategy, Component, NgZone, OnDestroy, OnInit, inject, 
       border-radius: 999px;
       background: var(--og-glass-bg);
       border: 1px solid var(--og-glass-border);
-      backdrop-filter: blur(var(--og-glass-blur)) saturate(1.25);
+      backdrop-filter: blur(var(--og-glass-blur)) saturate(var(--og-glass-saturate));
       box-shadow: var(--og-shadow-ambient), var(--og-shadow-contact), var(--og-inset-top), var(--og-inset-bottom);
       transform-origin: top center;
       transition: transform var(--og-t-settle) var(--og-water-out),
@@ -48,7 +48,7 @@ import { ChangeDetectionStrategy, Component, NgZone, OnDestroy, OnInit, inject, 
     .og-topbar--compact .og-topbar__pill {
       transform: scale(0.92);
       background: var(--og-glass-bg-strong);
-      box-shadow: 0 10px 32px -10px rgba(0,0,0,0.65), var(--og-shadow-contact), var(--og-inset-top), var(--og-inset-bottom);
+      box-shadow: 0 10px 32px -10px var(--og-shadow-color), var(--og-shadow-contact), var(--og-inset-top), var(--og-inset-bottom);
     }
     .og-topbar__brand { font-family: var(--og-font-display); font-size: 1.05rem; }
     .og-topbar__nav { display: flex; align-items: center; gap: 16px; font-size: 0.9rem; }

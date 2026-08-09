@@ -59,10 +59,10 @@ import { ChangeDetectionStrategy, Component, computed, input, model } from '@ang
       box-shadow: var(--og-inset-top), var(--og-inset-bottom);
       transition: background-color var(--og-t-veil) var(--og-soft), color var(--og-t-veil) var(--og-soft), border-color var(--og-t-veil) var(--og-soft);
     }
-    .og-stepper__dot:focus-visible { outline: 2px solid var(--og-gold); outline-offset: 2px; }
+    .og-stepper__dot:focus-visible { outline: 2px solid var(--og-focus); outline-offset: 2px; }
     .og-stepper__step--active .og-stepper__dot {
-      color: var(--og-gold);
-      border-color: var(--og-gold);
+      color: var(--og-gold-text);
+      border-color: var(--og-gold-text);
     }
     .og-stepper__step--done .og-stepper__dot {
       color: var(--og-gold-ink);
@@ -81,7 +81,10 @@ import { ChangeDetectionStrategy, Component, computed, input, model } from '@ang
       left: calc(50% + 22px);
       right: calc(-50% + 22px);
       height: 2px;
-      background: rgba(var(--og-glass-tint), 0.12);
+      /* Pista SIN rellenar del conector entre pasos (el tramo rellenado es
+         .og-stepper__line-fill, champagne): mismo rol que la pista del
+         slider, y por tanto --og-fill-muted. */
+      background: var(--og-fill-muted);
       border-radius: 2px;
       overflow: hidden;
     }

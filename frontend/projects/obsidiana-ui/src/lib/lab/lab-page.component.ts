@@ -17,7 +17,7 @@ import { RevealDirective } from '../directives/reveal.directive';
 import { TiltDirective } from '../directives/tilt.directive';
 import { MotionService } from '../services/motion.service';
 import { ScrollStory, ScrollStoryService } from '../services/scroll-story.service';
-import { ThemeService } from '../services/theme.service';
+import { OgTema, ThemeService } from '../services/theme.service';
 import { ButtonComponent } from '../components/button.component';
 import { CardComponent } from '../components/card.component';
 import { ChartFrameComponent } from '../components/chart-frame.component';
@@ -26,6 +26,7 @@ import { CommandBarComponent, OgCommand } from '../components/command-bar.compon
 import { EmptyStateComponent } from '../components/empty-state.component';
 import { InputComponent } from '../components/input.component';
 import { KpiComponent } from '../components/kpi.component';
+import { MenuComponent } from '../components/menu.component';
 import { ModalComponent } from '../components/modal.component';
 import { ProgressLiquidComponent } from '../components/progress-liquid.component';
 import { SegmentedComponent } from '../components/segmented.component';
@@ -51,7 +52,7 @@ import { UploadDropComponent } from '../components/upload-drop.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ButtonComponent, CardComponent, ChartFrameComponent, ChatComponent, CommandBarComponent,
-    EmptyStateComponent, InputComponent, KpiComponent, ModalComponent, ProgressLiquidComponent,
+    EmptyStateComponent, InputComponent, KpiComponent, MenuComponent, ModalComponent, ProgressLiquidComponent,
     SegmentedComponent, SelectComponent, SheetComponent, SkeletonComponent, SliderComponent,
     StepperComponent, TableComponent, TabsBottomComponent, ToastComponent, ToggleComponent,
     TopbarComponent, UploadDropComponent,
@@ -62,9 +63,16 @@ import { UploadDropComponent } from '../components/upload-drop.component';
 })
 export class OgLabPageComponent implements AfterViewInit, OnDestroy {
   private readonly toast = inject(ToastService);
-  private readonly theme = inject(ThemeService);
+  readonly theme = inject(ThemeService);
   private readonly scrollStory = inject(ScrollStoryService);
   readonly motion = inject(MotionService);
+
+  // --- tema (interruptor fijo del lab; criterio de cierre visual de la fase) ---
+  readonly temas = [
+    { id: 'oscuro', label: 'Oscuro' },
+    { id: 'claro', label: 'Claro' },
+    { id: 'sistema', label: 'Automático' },
+  ] as const;
 
   // --- controles ---
   readonly nombre = signal('');
@@ -88,7 +96,7 @@ export class OgLabPageComponent implements AfterViewInit, OnDestroy {
   readonly tonos = [
     { value: 'base', label: 'Champagne' },
     { value: 'atrio', label: 'Atrio' },
-    { value: 'claro', label: 'Claro' },
+    { value: 'savia', label: 'Savia' },
     { value: 'pulso', label: 'Pulso' },
     { value: 'cauce', label: 'Cauce' },
   ];
@@ -97,10 +105,26 @@ export class OgLabPageComponent implements AfterViewInit, OnDestroy {
   readonly modalAbierto = signal(false);
   readonly modalAnchoAbierto = signal(false);
   readonly sheetAbierto = signal(false);
+  readonly hojaAbierta = signal(false); // og-sheet que abre el "..." de overflow de og-tabs-bottom
   readonly opcionesCatalogo = [
     { value: 'libre', label: 'Línea libre' },
     { value: 'web', label: 'Desarrollo web corporativo' },
     { value: 'soporte', label: 'Soporte mensual' },
+    { value: 'landing', label: 'Landing con scrollytelling' },
+    { value: 'auditoria', label: 'Auditoría de accesibilidad' },
+  ];
+  /**
+   * Varias filas para que el panel del modal («ancho», con overflow: auto)
+   * llegue a desbordar: el desplegable del último og-select queda contra el
+   * borde inferior del panel, que es exactamente la condición de Folio
+   * (cotizaciones, facturas) y Atrio (catálogo). Sin el portal al body, ahí es
+   * donde se recorta.
+   */
+  readonly itemsCotizacion = [
+    { id: 1, catalogo: 'web', descripcion: 'Rediseño del sitio corporativo', cantidad: '1', precio: '4.500.000' },
+    { id: 2, catalogo: 'soporte', descripcion: 'Soporte y monitoreo — 6 meses', cantidad: '6', precio: '850.000' },
+    { id: 3, catalogo: 'landing', descripcion: 'Landing de campaña de cosecha', cantidad: '1', precio: '2.100.000' },
+    { id: 4, catalogo: '', descripcion: 'Capacitación al equipo comercial', cantidad: '2', precio: '640.000' },
   ];
 
   // --- datos ---
@@ -114,6 +138,19 @@ export class OgLabPageComponent implements AfterViewInit, OnDestroy {
     { id: 'fisica', label: 'Física', icon: '≈' },
   ];
   readonly tabActiva = signal('controles');
+
+  // Set de tabs independiente para la demo de desbordamiento de og-tabs-bottom:
+  // no puede compartir signal con `tabActiva` (nav real del lab) ni con sus ids.
+  readonly tabActivaDemo = signal('panorama');
+  readonly tabsDemo = [
+    { id: 'panorama', label: 'Panorama', icon: '◍' },
+    { id: 'cuentas', label: 'Cuentas', icon: '▤' },
+    // La etiqueta REAL de Cauce, no una abreviatura: es el caso que motiva el
+    // truncado de .og-tabs__label, y la demo tiene que probar ese caso.
+    { id: 'movimientos', label: 'Movimientos', icon: '⇅' },
+    { id: 'metas', label: 'Metas', icon: '◑' },
+    { id: 'insights', label: 'Insights', icon: '✦' },
+  ];
 
   readonly columnas = [
     { key: 'factura', label: 'Factura' },
@@ -205,7 +242,11 @@ export class OgLabPageComponent implements AfterViewInit, OnDestroy {
   cambiarTono(valor: string): void {
     this.tono.set(valor);
     if (valor === 'base') this.theme.reset();
-    else this.theme.applyProjectTone(valor as 'atrio' | 'claro' | 'pulso' | 'folio' | 'cauce');
+    else this.theme.applyProjectTone(valor as 'atrio' | 'savia' | 'pulso' | 'folio' | 'cauce');
+  }
+
+  elegirTema(id: string): void {
+    this.theme.setTema(id as OgTema);
   }
 
   aleatorizarKpis(): void {
@@ -221,6 +262,13 @@ export class OgLabPageComponent implements AfterViewInit, OnDestroy {
       info: 'El import terminó: 187 transacciones nuevas.',
     } as const;
     this.toast.show(msgs[kind], kind);
+  }
+
+  avisoDeTema(): void {
+    this.toast.show('Obsidiana se diseñó en oscuro. ¿Quieres verla así?', 'info', 0, {
+      label: 'Ver en oscuro',
+      run: () => this.theme.setTema('oscuro'),
+    });
   }
 
   recibirArchivos(files: File[]): void {

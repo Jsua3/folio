@@ -89,4 +89,68 @@ class JwtServiceTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("32 bytes");
     }
+
+    @Test
+    void refreshJti_devuelve_el_jti_que_se_acuno_en_el_refresh() {
+        JwtService jwt = new JwtService(props);
+        TokenPair par = jwt.issue(new AuthPrincipal(7L, "sua@demo.co", List.of("USUARIO"), null));
+
+        assertThat(jwt.refreshJti(par.refreshToken())).isEqualTo(par.refreshJti());
+    }
+
+    @Test
+    void refreshJti_rechaza_un_access_token_aunque_su_firma_sea_buena() {
+        // Es la defensa que importa: sin ella, presentar el access token como si
+        // fuera el refresh preservaria una sesion que nadie ha demostrado tener.
+        JwtService jwt = new JwtService(props);
+        TokenPair par = jwt.issue(new AuthPrincipal(7L, "sua@demo.co", List.of("USUARIO"), null));
+
+        assertThatThrownBy(() -> jwt.refreshJti(par.accessToken()))
+                .isInstanceOf(JwtException.class);
+    }
+
+    @Test
+    void refreshJti_rechaza_un_token_con_firma_ajena() {
+        JwtService jwt = new JwtService(props);
+        // JwtProperties es un record: constructor canonico, sin setters. Los TTL
+        // nulos los rellena su constructor compacto.
+        JwtProperties otras = new JwtProperties(
+                "otro-secreto-de-al-menos-32-bytes-de-longitud!!", props.issuer(), null, null);
+        TokenPair ajeno = new JwtService(otras)
+                .issue(new AuthPrincipal(7L, "sua@demo.co", List.of("USUARIO"), null));
+
+        assertThatThrownBy(() -> jwt.refreshJti(ajeno.refreshToken()))
+                .isInstanceOf(JwtException.class);
+    }
+
+    @Test
+    void refreshJti_con_token_nulo_es_JwtException_no_IllegalArgumentException() {
+        // Sin este guard, parse(null) lanza IllegalArgumentException -no
+        // JwtException-, y el manejador global la deja caer en el catch-all de
+        // Exception -> 500, en vez del 401 que le corresponde a un problema de
+        // autenticacion.
+        assertThatThrownBy(() -> jwt.refreshJti(null))
+                .isInstanceOf(JwtException.class)
+                .isNotInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void refreshJti_con_token_en_blanco_es_JwtException_no_IllegalArgumentException() {
+        assertThatThrownBy(() -> jwt.refreshJti("   "))
+                .isInstanceOf(JwtException.class)
+                .isNotInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void refreshJti_rechaza_un_refresh_caducado() {
+        Clock ayer = Clock.fixed(Instant.parse("2026-08-01T10:00:00Z"), ZoneOffset.UTC);
+        TokenPair viejo = new JwtService(props, ayer)
+                .issue(new AuthPrincipal(7L, "sua@demo.co", List.of("USUARIO"), null));
+
+        Clock muyDespues = Clock.fixed(Instant.parse("2026-09-01T10:00:00Z"), ZoneOffset.UTC);
+        JwtService ahora = new JwtService(props, muyDespues);
+
+        assertThatThrownBy(() -> ahora.refreshJti(viejo.refreshToken()))
+                .isInstanceOf(JwtException.class);
+    }
 }

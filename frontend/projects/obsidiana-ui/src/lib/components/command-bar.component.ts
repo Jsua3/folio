@@ -73,12 +73,16 @@ export interface OgCommand {
     }
   `,
   styles: `
-    .og-cmdk { position: fixed; inset: 0; z-index: 100; }
+    .og-cmdk {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+    }
     .og-cmdk__backdrop {
       position: absolute;
       inset: 0;
-      background: rgba(6, 8, 10, 0.5);
-      backdrop-filter: blur(6px);
+      background: var(--og-veil);
+      backdrop-filter: blur(var(--og-veil-blur));
       animation: og-cmdk-veil var(--og-t-veil) var(--og-soft) both;
     }
     .og-cmdk__panel {
@@ -87,10 +91,16 @@ export interface OgCommand {
       margin: 14vh auto 0;
       border-radius: 20px;
       overflow: hidden;
-      background: var(--og-glass-bg-strong);
+      /* Panel que TAPA contenido vivo, igual que og-modal y og-sheet:
+         --og-surface-solid, no vidrio fuerte apilado. Aquí importa doble
+         porque encima va el lavado champagne de la fila activa, que en el
+         bloque @empty está SIEMPRE puesto. Ver contraste-vidrio.spec.ts. */
+      background: var(--og-surface-solid);
       border: 1px solid var(--og-glass-border);
-      backdrop-filter: blur(var(--og-glass-blur)) saturate(1.25);
-      box-shadow: var(--og-shadow-ambient), var(--og-shadow-contact), var(--og-inset-top), var(--og-inset-bottom);
+      backdrop-filter: blur(var(--og-glass-blur)) saturate(var(--og-glass-saturate));
+      box-shadow:
+        var(--og-shadow-ambient), var(--og-shadow-contact), var(--og-inset-top),
+        var(--og-inset-bottom);
       animation: og-cmdk-enter var(--og-t-move) var(--og-water-out) both;
     }
     .og-cmdk__input {
@@ -103,8 +113,12 @@ export interface OgCommand {
       font: inherit;
       font-size: 1.02rem;
     }
-    .og-cmdk__input:focus { outline: none; }
-    .og-cmdk__input::placeholder { color: var(--og-ink-faint); }
+    .og-cmdk__input:focus {
+      outline: none;
+    }
+    .og-cmdk__input::placeholder {
+      color: var(--og-ink-faint);
+    }
     .og-cmdk__list {
       list-style: none;
       margin: 0;
@@ -124,9 +138,28 @@ export interface OgCommand {
       color: var(--og-ink);
       transition: background-color 120ms var(--og-soft);
     }
-    .og-cmdk__item--active { background: rgba(214, 181, 124, 0.12); }
-    .og-cmdk__hint { font-size: 0.75rem; color: var(--og-ink-faint); }
-    .og-cmdk__empty { padding: 20px 14px; color: var(--og-ink-faint); font-size: 0.9rem; }
+    /*
+     * El cursor de la ⌘K se mueve con las flechas mientras el foco real se
+     * queda en el campo de texto: esta fila ES el indicador de foco, y un
+     * lavado al 12% da 1,21:1 — WCAG 1.4.11 pide 3:1. Defecto de la Fase 0,
+     * vivo en los cinco proyectos; lo encontro el arnes nuevo de
+     * roles-de-token.spec.ts al escribir el mismo arreglo para og-select.
+     * De paso, el champagne deja de estar escrito a mano en rgba().
+     */
+    .og-cmdk__item--active {
+      background: color-mix(in srgb, var(--og-gold) 12%, transparent);
+      outline: 2px solid var(--og-focus);
+      outline-offset: -2px;
+    }
+    .og-cmdk__hint {
+      font-size: 0.75rem;
+      color: var(--og-ink-faint);
+    }
+    .og-cmdk__empty {
+      padding: 20px 14px;
+      color: var(--og-ink-faint);
+      font-size: 0.9rem;
+    }
     .og-cmdk__foot {
       padding: 8px 16px;
       border-top: 1px solid var(--og-glass-border);
@@ -134,10 +167,23 @@ export interface OgCommand {
       color: var(--og-ink-faint);
     }
     @keyframes og-cmdk-enter {
-      from { transform: translateY(-8px) scale(0.98); opacity: 0; }
-      to { transform: translateY(0) scale(1); opacity: 1; }
+      from {
+        transform: translateY(-8px) scale(0.98);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
     }
-    @keyframes og-cmdk-veil { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes og-cmdk-veil {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
   `,
 })
 export class CommandBarComponent implements OnInit, OnDestroy {

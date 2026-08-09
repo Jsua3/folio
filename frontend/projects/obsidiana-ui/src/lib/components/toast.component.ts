@@ -1,9 +1,15 @@
 import { ChangeDetectionStrategy, Component, Injectable, inject, signal } from '@angular/core';
 
+export interface OgToastAccion {
+  label: string;
+  run: () => void;
+}
+
 export interface OgToast {
   id: number;
   kind: 'exito' | 'error' | 'info';
   message: string;
+  accion?: OgToastAccion;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -12,10 +18,22 @@ export class ToastService {
   readonly toasts = this._toasts.asReadonly();
   private seq = 0;
 
-  show(message: string, kind: OgToast['kind'] = 'info', ttlMs = 4200): void {
-    const toast: OgToast = { id: ++this.seq, kind, message };
+  /** `ttlMs = 0` ⇒ permanece hasta que lo cierren (avisos accionables). */
+  show(
+    message: string,
+    kind: OgToast['kind'] = 'info',
+    ttlMs = 4200,
+    accion?: OgToastAccion,
+  ): number {
+    const toast: OgToast = { id: ++this.seq, kind, message, accion };
     this._toasts.update((list) => [...list, toast]);
-    setTimeout(() => this.dismiss(toast.id), ttlMs);
+    if (ttlMs > 0) setTimeout(() => this.dismiss(toast.id), ttlMs);
+    return toast.id;
+  }
+
+  ejecutar(toast: OgToast): void {
+    toast.accion?.run();
+    this.dismiss(toast.id);
   }
 
   dismiss(id: number): void {
@@ -33,6 +51,11 @@ export class ToastService {
         <div class="og-toast" [class]="'og-toast--' + toast.kind">
           <span class="og-toast__dot" aria-hidden="true"></span>
           <span class="og-toast__msg">{{ toast.message }}</span>
+          @if (toast.accion; as accion) {
+            <button type="button" class="og-toast__accion" (click)="service.ejecutar(toast)">
+              {{ accion.label }}
+            </button>
+          }
           <button type="button" class="og-toast__close" aria-label="Cerrar aviso" (click)="service.dismiss(toast.id)">✕</button>
         </div>
       }
@@ -64,17 +87,34 @@ export class ToastService {
     .og-toast--exito .og-toast__dot { background: var(--og-dv-3); }
     .og-toast--error .og-toast__dot { background: var(--og-dv-4); }
     .og-toast--info .og-toast__dot { background: var(--og-dv-2); }
-    .og-toast__msg { font-size: 0.88rem; color: var(--og-ink); }
+    .og-toast__msg { flex: 1; font-size: 0.88rem; color: var(--og-ink); }
+    .og-toast__accion {
+      all: unset;
+      cursor: pointer;
+      flex: none;
+      padding: 6px 12px;
+      min-height: 32px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      color: var(--og-gold-ink);
+      background: var(--og-gold);
+      transition: filter var(--og-t-react) var(--og-soft);
+    }
+    .og-toast__accion:hover { filter: brightness(1.06); }
+    .og-toast__accion:focus-visible { outline: 2px solid var(--og-focus); outline-offset: 2px; }
     .og-toast__close {
       all: unset;
       cursor: pointer;
-      margin-left: auto;
+      margin-left: 0;
       color: var(--og-ink-faint);
       font-size: 0.8rem;
-      padding: 4px;
+      min-width: 44px;
+      min-height: 44px;
+      display: grid;
+      place-content: center;
     }
     .og-toast__close:hover { color: var(--og-ink); }
-    .og-toast__close:focus-visible { outline: 2px solid var(--og-gold); }
+    .og-toast__close:focus-visible { outline: 2px solid var(--og-focus); outline-offset: 2px; }
     @keyframes og-toast-in {
       from { transform: translateY(10px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }

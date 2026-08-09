@@ -105,9 +105,9 @@ export interface OgChatMessage {
       animation: og-cita-in var(--og-t-move) var(--og-water-out) both;
       transition: border-color var(--og-t-veil) var(--og-soft), color var(--og-t-veil) var(--og-soft);
     }
-    .og-chat__cita:hover { border-color: var(--og-gold); color: var(--og-ink); }
-    .og-chat__cita:focus-visible { outline: 2px solid var(--og-gold); }
-    .og-chat__cita-n { color: var(--og-gold); font-weight: 600; }
+    .og-chat__cita:hover { border-color: var(--og-gold-text); color: var(--og-ink); }
+    .og-chat__cita:focus-visible { outline: 2px solid var(--og-focus); }
+    .og-chat__cita-n { color: var(--og-gold-text); font-weight: 600; }
     @keyframes og-cita-in {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }

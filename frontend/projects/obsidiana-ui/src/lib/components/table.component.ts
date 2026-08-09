@@ -28,7 +28,7 @@ export interface OgColumn {
               }
             </tr>
           } @empty {
-            <tr>
+            <tr class="og-table__fila-vacia">
               <td class="og-table__empty" [attr.colspan]="columns().length">Sin registros</td>
             </tr>
           }
@@ -61,21 +61,32 @@ export interface OgColumn {
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--og-ink-faint);
-      background: rgba(11, 13, 16, 0.72);
+      background: var(--og-surface-solid);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--og-glass-border);
     }
     td {
       padding: 9px 14px;
       color: var(--og-ink);
-      border-bottom: 1px solid rgba(var(--og-glass-tint), 0.06);
+      /* Mismo rol que el border-bottom del th de arriba: separador. Estaban
+         en dos criterios distintos dentro del mismo componente. */
+      border-bottom: 1px solid var(--og-glass-border);
       font-variant-numeric: tabular-nums;
     }
-    tbody tr {
+    tbody tr:not(.og-table__fila-vacia) {
       cursor: pointer;
       transition: background-color var(--og-t-veil) var(--og-soft);
     }
-    tbody tr:hover { background: rgba(var(--og-glass-tint), 0.05); }
+    /* Relleno, no borde: --og-fill-muted. Sube un punto respecto del 0.05 de
+       antes; en una tabla densa (Folio) el seguimiento de fila lo agradece.
+
+       La fila del estado vacío queda FUERA, y no por estética: era la única
+       de la tabla pintada con --og-ink-faint, y sumarle este relleno encima
+       del vidrio la dejaba en 2,29:1 — el peor par de todo el sistema. Las
+       demás filas usan --og-ink, que aguanta la capa de sobra. Además la fila
+       vacía no es clicable (no emite rowClick), así que resaltarla al pasar
+       por encima prometía una interacción que no existe. */
+    tbody tr:not(.og-table__fila-vacia):hover { background: var(--og-fill-muted); }
     tbody tr:last-child td { border-bottom: none; }
     .og-table__empty {
       text-align: center;

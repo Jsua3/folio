@@ -35,7 +35,7 @@ import { DropletDirective } from '../directives/droplet.directive';
     }
     :host(:hover:not(.og-btn--disabled)) {
       background: var(--og-glass-bg-strong);
-      box-shadow: 0 8px 24px -8px rgba(0,0,0,0.5), var(--og-inset-top), var(--og-inset-bottom);
+      box-shadow: 0 8px 24px -8px var(--og-shadow-color), var(--og-inset-top), var(--og-inset-bottom);
     }
     :host(.og-btn--champagne) {
       background: linear-gradient(180deg, var(--og-gold), var(--og-gold-deep));
@@ -60,7 +60,7 @@ import { DropletDirective } from '../directives/droplet.directive';
       color: var(--og-ink);
       border-radius: inherit;
     }
-    .og-btn__native:focus-visible { outline: 2px solid var(--og-gold); outline-offset: 2px; }
+    .og-btn__native:focus-visible { outline: 2px solid var(--og-focus); outline-offset: 2px; }
     .og-btn__native:disabled { cursor: not-allowed; }
   `,
 })

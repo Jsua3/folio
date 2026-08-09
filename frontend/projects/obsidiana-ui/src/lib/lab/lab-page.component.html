@@ -1,3 +1,22 @@
+<div class="lab__tema" role="group" aria-label="Tema del laboratorio">
+  <span class="lab__tema-etiqueta">Tema</span>
+  @for (t of temas; track t.id) {
+    <!--
+      aria-pressed, no solo la clase --activo: sin el, el destino elegido solo
+      se distingue por color y un lector de pantalla no puede anunciarlo. Esta
+      es la seccion "Apariencia" que copiaran los cinco proyectos.
+    -->
+    <button
+      type="button"
+      class="lab__tema-btn"
+      [class.lab__tema-btn--activo]="theme.tema() === t.id"
+      [attr.aria-pressed]="theme.tema() === t.id"
+      (click)="elegirTema(t.id)"
+    >{{ t.label }}</button>
+  }
+  <span class="lab__tema-efectivo">viendo: {{ theme.temaEfectivo() }}</span>
+</div>
+
 <og-topbar>
   <span brand>Obsidiana · <em>Lab</em></span>
   <button class="lab__navlink" (click)="irA('controles')">Controles</button>
@@ -70,6 +89,43 @@
           </div>
         </div>
       </og-card>
+    </div>
+    <div class="lab__grid lab__grid--2">
+      <og-card title="og-menu · disclosure">
+        <p class="lab__note">
+          aria-expanded en el disparador, sin aria-haspopup ni role="menu" — el panel es agnóstico
+          del contenido que se le proyecte.
+        </p>
+        <og-menu>
+          <span og-menu-trigger class="lab__avatar">SU</span>
+          <div og-menu-panel class="lab__menu-panel">
+            <a class="lab__menu-link" href="#configuracion">Configuración</a>
+            <a class="lab__menu-link" href="#salir">Salir</a>
+          </div>
+        </og-menu>
+      </og-card>
+      <og-card title="og-toast accionable">
+        <p class="lab__note">Aviso persistente (ttlMs = 0): no se cierra solo, trae una acción propia.</p>
+        <og-button (pressed)="avisoDeTema()">Mostrar aviso persistente</og-button>
+      </og-card>
+    </div>
+  </section>
+
+  <!-- NAVEGACIÓN -->
+  <section class="lab__section" id="navegacion">
+    <h2>og-tabs-bottom con <em>desbordamiento</em></h2>
+    <p class="lab__note">
+      Manda en &lt; 768px (og-topbar manda en escritorio) — el marco de abajo lo contiene para no
+      tapar la navegación real del lab. Redimensiona la ventana (o el modo dispositivo de DevTools)
+      por debajo de 768px para verlo y pulsar el "⋯".
+    </p>
+    <div class="lab__telefono">
+      <og-tabs-bottom
+        [tabs]="tabsDemo"
+        [(active)]="tabActivaDemo"
+        [overflow]="'Más opciones'"
+        (overflowElegido)="hojaAbierta.set(true)"
+      />
     </div>
   </section>
 
@@ -214,13 +270,18 @@
 <og-modal title="Nueva cotización" size="ancho" [(open)]="modalAnchoAbierto">
   <p class="lab__note">
     Para UI densa empresarial: una fila de ítems completa cabe sin scroll horizontal.
+    Varias filas reproducen aquí la condición de Folio y Atrio — el panel del modal
+    tiene <code>overflow: auto</code>, así que el desplegable del último
+    <code>og-select</code> tiene que poder salirse de él sin recortarse.
   </p>
-  <div class="lab__fila-item">
-    <og-select label="Catálogo" [options]="opcionesCatalogo" />
-    <og-input label="Descripción" placeholder="Desarrollo web corporativo" />
-    <og-input label="Cant." type="number" value="1" />
-    <og-input label="Precio COP" placeholder="4.500.000" />
-  </div>
+  @for (item of itemsCotizacion; track item.id) {
+    <div class="lab__fila-item">
+      <og-select label="Catálogo" [options]="opcionesCatalogo" [(value)]="item.catalogo" />
+      <og-input label="Descripción" [value]="item.descripcion" />
+      <og-input label="Cant." type="number" [value]="item.cantidad" />
+      <og-input label="Precio COP" [value]="item.precio" />
+    </div>
+  }
   <div class="lab__row">
     <og-button (pressed)="modalAnchoAbierto.set(false)">Cancelar</og-button>
     <og-button variant="champagne" (pressed)="modalAnchoAbierto.set(false); mostrarToast('exito')">
@@ -235,4 +296,8 @@
     <og-input label="Monto" placeholder="$ 28.500" type="text" />
     <og-button variant="champagne" (pressed)="sheetAbierto.set(false); mostrarToast('exito')">Guardar movimiento</og-button>
   </div>
+</og-sheet>
+
+<og-sheet [(open)]="hojaAbierta" title="Más opciones">
+  <p>Configuración · Salir</p>
 </og-sheet>

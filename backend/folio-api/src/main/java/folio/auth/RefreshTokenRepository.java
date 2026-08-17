@@ -20,22 +20,33 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Stri
      * sesiones que llevaban dias cerradas.
      *
      * Nativa, no JPQL, para poder escribir `usuario_id`/`jti` en snake_case tal
-     * como vive la tabla. El `CAST(:jti AS text)` se conserva por paridad con
-     * el resto del portafolio y como cinturon de seguridad, pero AQUI no evita
-     * ningun fallo real: medido con `-Dlogging.level.org.hibernate.orm.jdbc.bind=TRACE`,
-     * Hibernate ya envia el `:jti` nulo como `binding parameter (n:VARCHAR) <-
-     * [null]` en las DOS ocurrencias — sabe el tipo por la firma del metodo
-     * (`String jti`) y se lo declara a PostgreSQL vía `setNull(i, VARCHAR)`, asi
-     * que el `IS NULL` nunca queda sin contexto. La quitada de los CAST es la
-     * mutacion de la Task 4 que **no** se pudo cazar en Folio (documentado en el
-     * informe de la tarea): el fallo `could not determine data type` que si
-     * describe Savia es propio de un `jti` nulo bindeado por JdbcTemplate
-     * (`Object[]` sin tipo declarado), no de este camino via JPA.
+     * como vive la tabla. El `CAST(:jti AS text)` evita `could not determine
+     * data type` cuando `:jti` es null y solo aparece en un `IS NULL`. Con el
+     * bindeo actual de Hibernate/pgjdbc el `String jti` nulo ya llega tipado
+     * como `Types.VARCHAR` (verificado con
+     * `-Dlogging.level.org.hibernate.orm.jdbc.bind=TRACE`), asi que el CAST no
+     * hace falta HOY para que este metodo funcione — pero si la URL JDBC
+     * llevara `stringtype=unspecified`, pgjdbc mandaria ese nulo con OID 0 y
+     * el fallo volveria. Se conserva por eso y por paridad con el resto del
+     * portafolio.
      *
-     * `clearAutomatically` porque CredencialesService puede tener entidades
-     * RefreshToken gestionadas en la misma transaccion: sin limpiar, el estado
-     * de la sesion del contexto de persistencia quedaria por delante del de la
-     * base.
+     * Los dos atributos de `@Modifying` son necesarios JUNTOS, no por separado:
+     *
+     * - `clearAutomatically`: este UPDATE es nativo y masivo, asi que puentea
+     *   el contexto de persistencia. Cualquier `RefreshToken` cargado antes en
+     *   la misma transaccion —como el `findById` de `AuthService.refresh`
+     *   (lineas 66-75)— quedaria con `revocado` desactualizado en cache si no
+     *   se limpia.
+     * - `flushAutomatically`: sin el, ese `clearAutomatically` es peligroso.
+     *   `CredencialesService.cambiarContrasena` (liquid-core) muta un
+     *   `Usuario` gestionado via `CuentaStoreJpa.actualizarHash` y, en la
+     *   linea siguiente, llama a este metodo. Si el `clear()` posterior a la
+     *   query desprende ese `Usuario` sucio ANTES de que su UPDATE se haya
+     *   escrito, el cambio de hash se pierde: no hay excepcion, la respuesta
+     *   es 2xx, las sesiones se revocan igual, y la contrasena nueva nunca
+     *   llega a la base. `flushAutomatically` fuerza ese UPDATE antes del
+     *   `clear()`, asi que la mutacion pendiente ya esta en la base cuando el
+     *   contexto se limpia.
      */
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(value = """

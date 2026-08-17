@@ -2,6 +2,7 @@ package folio.auth;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import liquid.cuenta.CredencialesService;
@@ -126,7 +127,7 @@ public class AuthController {
 
     @PutMapping("/me")
     public UsuarioDto actualizarPerfil(@CurrentUser AuthPrincipal principal,
-                                       @RequestBody PerfilRequest req,
+                                       @Valid @RequestBody PerfilRequest req,
                                        HttpServletRequest http) {
         cuentas.actualizarPerfil(principal.userId(), req.nombre(), req.email(), http.getRemoteAddr());
         return me(principal);
@@ -134,7 +135,7 @@ public class AuthController {
 
     @PostMapping("/me/password")
     public PasswordResponse cambiarContrasena(@CurrentUser AuthPrincipal principal,
-                                              @RequestBody PasswordRequest req,
+                                              @Valid @RequestBody PasswordRequest req,
                                               @CookieValue(name = COOKIE_REFRESH, required = false)
                                               String refreshCookie,
                                               HttpServletRequest http) {
@@ -154,7 +155,7 @@ public class AuthController {
 
     @PutMapping("/me/preferencias")
     public Map<String, Object> actualizarPreferencias(@CurrentUser AuthPrincipal principal,
-                                                      @RequestBody PreferenciasRequest req,
+                                                      @Valid @RequestBody PreferenciasRequest req,
                                                       HttpServletRequest http) {
         // Tema.desde valida contra el enum y lanza ApiException 400 si no es
         // oscuro|claro|sistema (spec §4.4: se valida en el servidor).

@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -26,6 +27,14 @@ import static org.assertj.core.api.Assertions.assertThat;
  * refresh (D-061).
  */
 class CambioContrasenaIT extends HttpITBase {
+
+    // Evita el `Map` crudo: TestRestTemplate.exchange con esta referencia
+    // devuelve un ResponseEntity<Map<String, Object>> tipado de verdad, sin el
+    // aviso de "unchecked or unsafe operations" que dejaba el `Map.class` raw
+    // al pasar por assertThat(Map) de AssertJ.
+    private static final ParameterizedTypeReference<Map<String, Object>> MAPA =
+            new ParameterizedTypeReference<>() {
+            };
 
     @Autowired
     private TestRestTemplate http;
@@ -59,17 +68,21 @@ class CambioContrasenaIT extends HttpITBase {
         HttpHeaders cabeceras = conToken(escritorio.accessToken);
         cabeceras.add(HttpHeaders.COOKIE, "folio_refresh=" + escritorio.refreshCookie);
 
-        ResponseEntity<Map> respuesta = http.exchange("/api/auth/me/password", HttpMethod.POST,
+        ResponseEntity<Map<String, Object>> respuesta = http.exchange("/api/auth/me/password", HttpMethod.POST,
                 new HttpEntity<>(Map.of("actual", "Demo123!", "nueva", "NuevaLarga123!"), cabeceras),
-                Map.class);
+                MAPA);
 
         assertThat(respuesta.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(respuesta.getBody()).containsEntry("sesionesRevocadas", 2);
 
-        // La de escritorio sigue pudiendo refrescar; las otras dos, no.
+        // La de escritorio sigue pudiendo refrescar; las otras dos, no: el
+        // refresh reusado siempre sale de AuthService.refresh como
+        // ApiException(UNAUTHORIZED, ...) (refresh-desconocido si el jti ya no
+        // esta, o refresh-reusado si sigue pero revocado), asi que 401 es el
+        // codigo real y no cualquier 4xx.
         assertThat(refrescar(escritorio).getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(refrescar(movil).getStatusCode().is4xxClientError()).isTrue();
-        assertThat(refrescar(tablet).getStatusCode().is4xxClientError()).isTrue();
+        assertThat(refrescar(movil).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(refrescar(tablet).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     @Test
@@ -78,15 +91,15 @@ class CambioContrasenaIT extends HttpITBase {
         Sesion movil = entrar();
         Sesion escritorio = entrar();
 
-        ResponseEntity<Map> respuesta = http.exchange("/api/auth/me/password", HttpMethod.POST,
+        ResponseEntity<Map<String, Object>> respuesta = http.exchange("/api/auth/me/password", HttpMethod.POST,
                 new HttpEntity<>(Map.of("actual", "Demo123!", "nueva", "NuevaLarga123!"),
                         conToken(escritorio.accessToken)),
-                Map.class);
+                MAPA);
 
         assertThat(respuesta.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(respuesta.getBody()).containsEntry("sesionesRevocadas", 2);
-        assertThat(refrescar(escritorio).getStatusCode().is4xxClientError()).isTrue();
-        assertThat(refrescar(movil).getStatusCode().is4xxClientError()).isTrue();
+        assertThat(refrescar(escritorio).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(refrescar(movil).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     @Test
@@ -96,9 +109,14 @@ class CambioContrasenaIT extends HttpITBase {
         HttpHeaders cabeceras = conToken(sesion.accessToken);
         cabeceras.add(HttpHeaders.COOKIE, "folio_refresh=" + sesion.refreshCookie);
 
-        http.exchange("/api/auth/me/password", HttpMethod.POST,
+        // Sin comprobar el estado aqui, un 500 del propio cambio se leeria
+        // como "la contrasena vieja sigue valiendo" en vez de lo que de
+        // verdad paso: el endpoint fallo y ninguna de las dos aserciones de
+        // abajo dice por que.
+        ResponseEntity<Map<String, Object>> cambio = http.exchange("/api/auth/me/password", HttpMethod.POST,
                 new HttpEntity<>(Map.of("actual", "Demo123!", "nueva", "NuevaLarga123!"), cabeceras),
-                Map.class);
+                MAPA);
+        assertThat(cambio.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         assertThat(http.postForEntity("/api/auth/login",
                 Map.of("email", "admin@cumbre.demo", "password", "Demo123!"), String.class)
@@ -113,10 +131,12 @@ class CambioContrasenaIT extends HttpITBase {
     private record Sesion(String accessToken, String refreshCookie) {
     }
 
-    @SuppressWarnings("unchecked")
     private Sesion entrar() {
-        ResponseEntity<Map> respuesta = http.postForEntity("/api/auth/login",
-                Map.of("email", "admin@cumbre.demo", "password", "Demo123!"), Map.class);
+        HttpHeaders cabeceras = new HttpHeaders();
+        cabeceras.setContentType(MediaType.APPLICATION_JSON);
+        ResponseEntity<Map<String, Object>> respuesta = http.exchange("/api/auth/login", HttpMethod.POST,
+                new HttpEntity<>(Map.of("email", "admin@cumbre.demo", "password", "Demo123!"), cabeceras),
+                MAPA);
         assertThat(respuesta.getStatusCode()).isEqualTo(HttpStatus.OK);
         return new Sesion((String) respuesta.getBody().get("accessToken"),
                 valorDeCookie(respuesta.getHeaders().get(HttpHeaders.SET_COOKIE)));

@@ -30,15 +30,23 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Stri
      * el fallo volveria. Se conserva por eso y por paridad con el resto del
      * portafolio.
      *
-     * Los dos atributos de `@Modifying`, y por que el segundo YA NO es
-     * indispensable hoy pero se conserva de todos modos:
+     * Los dos atributos de `@Modifying`, y por que NINGUNO de los dos es
+     * indispensable hoy pero los dos se conservan de todos modos:
      *
-     * - `clearAutomatically`: este UPDATE es nativo y masivo, asi que puentea
-     *   el contexto de persistencia. Cualquier `RefreshToken` cargado antes en
-     *   la misma transaccion —como el `findById` de `AuthService.refresh`
-     *   (lineas 66-75)— quedaria con `revocado` desactualizado en cache si no
-     *   se limpia.
-     * - `flushAutomatically` es hoy REDUNDANTE, no necesario junto con el
+     * - `clearAutomatically` seria necesario SOLO si un llamador cargara un
+     *   `RefreshToken` GESTIONADO en la misma transaccion que esta consulta:
+     *   el UPDATE es nativo y masivo, asi que puentea el contexto de
+     *   persistencia, y ese `RefreshToken` en cache quedaria con `revocado`
+     *   desactualizado si no se limpia. Hoy no existe ese llamador:
+     *   `revocarTodasMenos` tiene una unica cadena de llamada —
+     *   `SesionesStoreJpa` <- `CredencialesService.cambiarContrasena`, que
+     *   depende de cuatro puertos y nunca toca `RefreshTokenRepository`—, y
+     *   `AuthService.refresh` (que si hace `findById` sobre esta misma tabla)
+     *   corre en otra peticion y otra transaccion. No existe hoy ninguna
+     *   transaccion en la que convivan un `RefreshToken` gestionado y esta
+     *   consulta. Se conserva como cinturon explicito para el dia en que un
+     *   llamador futuro rompa ese aislamiento.
+     * - `flushAutomatically` es hoy igual de REDUNDANTE, no necesario junto con el
      *   anterior: por ser esta consulta nativa y no declarar query spaces,
      *   Hibernate flushea el contexto de persistencia ENTERO antes de
      *   ejecutarla (`NativeQueryImpl#prepareForExecution` en Hibernate 6, cuyo

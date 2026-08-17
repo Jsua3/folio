@@ -30,23 +30,37 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Stri
      * el fallo volveria. Se conserva por eso y por paridad con el resto del
      * portafolio.
      *
-     * Los dos atributos de `@Modifying` son necesarios JUNTOS, no por separado:
+     * Los dos atributos de `@Modifying`, y por que el segundo YA NO es
+     * indispensable hoy pero se conserva de todos modos:
      *
      * - `clearAutomatically`: este UPDATE es nativo y masivo, asi que puentea
      *   el contexto de persistencia. Cualquier `RefreshToken` cargado antes en
      *   la misma transaccion —como el `findById` de `AuthService.refresh`
      *   (lineas 66-75)— quedaria con `revocado` desactualizado en cache si no
      *   se limpia.
-     * - `flushAutomatically`: sin el, ese `clearAutomatically` es peligroso.
-     *   `CredencialesService.cambiarContrasena` (liquid-core) muta un
-     *   `Usuario` gestionado via `CuentaStoreJpa.actualizarHash` y, en la
-     *   linea siguiente, llama a este metodo. Si el `clear()` posterior a la
-     *   query desprende ese `Usuario` sucio ANTES de que su UPDATE se haya
-     *   escrito, el cambio de hash se pierde: no hay excepcion, la respuesta
-     *   es 2xx, las sesiones se revocan igual, y la contrasena nueva nunca
-     *   llega a la base. `flushAutomatically` fuerza ese UPDATE antes del
-     *   `clear()`, asi que la mutacion pendiente ya esta en la base cuando el
-     *   contexto se limpia.
+     * - `flushAutomatically` es hoy REDUNDANTE, no necesario junto con el
+     *   anterior: por ser esta consulta nativa y no declarar query spaces,
+     *   Hibernate flushea el contexto de persistencia ENTERO antes de
+     *   ejecutarla (`NativeQueryImpl#prepareForExecution` en Hibernate 6, cuyo
+     *   guardian `shouldFlush()` exige transaccion en curso y FlushMode
+     *   ALWAYS o AUTO con `isJpaBootstrap()` — Spring Boot arranca Hibernate
+     *   por el proveedor JPA, asi que esto ultimo es true). Verificado con
+     *   `-Dlogging.level.org.hibernate.SQL=TRACE` quitando el atributo: el
+     *   `UPDATE usuario` sale ANTES que este `UPDATE refresh_token` de todos
+     *   modos. Asi que el `Usuario` sucio que deja `CuentaStoreJpa.actualizarHash`
+     *   —llamado por `CredencialesService.cambiarContrasena` justo antes de
+     *   invocar este metodo— ya esta escrito en la base cuando
+     *   `clearAutomatically` lo desprende, con o sin `flushAutomatically`. Se
+     *   conserva como cinturon explicito, para no depender de un detalle
+     *   interno de Hibernate que este codigo no enuncia, y porque se vuelve
+     *   INDISPENSABLE si esta consulta se reescribe algun dia como JPQL: los
+     *   query spaces de un `UPDATE RefreshToken` serian `refresh_token` y
+     *   nada mas, `usuario` no entraria en el auto-flush, y entonces si
+     *   ocurriria lo que este javadoc describia antes — 2xx, sesiones
+     *   revocadas, hash nuevo perdido sin una traza. Esa reescritura es
+     *   plausible: el unico motivo de que esta consulta sea nativa hoy es
+     *   poder escribir `usuario_id`/`jti` en snake_case tal como vive la
+     *   tabla.
      */
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(value = """

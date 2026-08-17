@@ -66,4 +66,23 @@ class AuditoriaAisladaIT extends PostgresITBase {
                 .isEqualTo("Sua Restrepo");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_log", Integer.class)).isZero();
     }
+
+    /**
+     * El centinela de que la auditoria SI ocurre cuando nada falla. Sin este
+     * test, las dos aserciones de arriba —nombre cambiado y audit_log vacio—
+     * seguirian siendo ciertas aunque `CuentaService` dejara de llamar a
+     * `auditoria.record` del todo: "aislada de un fallo" y "nunca intentada"
+     * son indistinguibles si solo se mira el camino roto. El trigger se suelta
+     * aqui, ANTES de llamar al servicio, porque el de @AfterEach solo corre
+     * despues de que el test termine.
+     */
+    @Test
+    @DisplayName("sin el trigger que revienta, el cambio de perfil SI se audita")
+    void laAuditoriaOcurreCuandoNadaFalla() {
+        jdbc.execute("DROP TRIGGER IF EXISTS audit_log_revienta ON audit_log");
+
+        cuentas.actualizarPerfil(id, "Sua Restrepo", "sua3@cumbre.demo", "127.0.0.1");
+
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_log", Integer.class)).isEqualTo(1);
+    }
 }

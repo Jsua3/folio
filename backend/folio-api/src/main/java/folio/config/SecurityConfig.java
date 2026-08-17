@@ -31,7 +31,16 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers("/api/public/**", "/api/auth/**").permitAll()
+                        .requestMatchers("/api/public/**").permitAll()
+                        /*
+                         * Sin comodin: los tres endpoints de cuenta cuelgan de
+                         * /api/auth/ y deben exigir token. `logout` se queda
+                         * publico A PROPOSITO — solo revoca lo que venga en la
+                         * cookie, y exigir un access token vivo impediria salir
+                         * justo cuando ya caduco.
+                         */
+                        .requestMatchers("/api/auth/login", "/api/auth/refresh", "/api/auth/logout")
+                        .permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();

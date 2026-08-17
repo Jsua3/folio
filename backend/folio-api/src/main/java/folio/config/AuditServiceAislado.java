@@ -2,9 +2,7 @@ package folio.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import liquid.audit.AuditService;
-import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,9 +23,20 @@ import java.util.Map;
  * Es subclase y no una anotacion sobre el original porque AuditService vive en
  * `backend/liquid-core`, que es una copia de SOLO LECTURA de la fundacion
  * (D-080).
+ *
+ * NO lleva @Service ni @Primary a proposito (ronda de arreglo 1, D-094): con
+ * @Primary este aislamiento se aplicaba a TODA la aplicacion, no solo a
+ * liquid.cuenta, porque se vuelve el AuditService inyectado en cualquier
+ * consumidor que pida el tipo base sin calificar. Eso costaba mas de lo que
+ * daba en Folio — filas de auditoria huerfanas en operaciones que auditan
+ * antes de confirmar (FacturaService, CotizacionService) y agotamiento del
+ * pool de conexiones bajo concurrencia real — para un beneficio menor que en
+ * los proyectos JdbcTemplate, porque en JPA el fallo sin aislar ya es
+ * ruidoso (JpaSystemException -> 500), no silencioso. Ahora el bean se
+ * registra en exclusiva desde CuentaConfig, con autowireCandidate=false, y
+ * solo liquid.cuenta lo recibe. Ver el javadoc de CuentaConfig para el
+ * mecanismo completo.
  */
-@Service
-@Primary
 public class AuditServiceAislado extends AuditService {
 
     public AuditServiceAislado(JdbcTemplate jdbc, ObjectMapper mapper) {

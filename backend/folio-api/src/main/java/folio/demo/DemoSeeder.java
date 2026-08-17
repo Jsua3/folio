@@ -209,28 +209,17 @@ public class DemoSeeder implements ApplicationRunner {
 
     private void sembrarActividades(List<Cliente> lista, List<Oportunidad> ops,
                                     Usuario admin, Usuario ventas, Random rnd) {
-        String[] tipos = {"NOTA", "LLAMADA", "REUNION", "EMAIL"};
-        String[] plantillas = {
-                "Llamada de seguimiento: interesados, piden ajustar el alcance de la fase 1.",
-                "Reunión en sus oficinas; presentamos la propuesta y quedaron de revisarla con gerencia.",
-                "Enviado el brochure de servicios y dos casos de éxito del sector.",
-                "Nos pidieron cotización actualizada con el módulo de reportes incluido.",
-                "El contacto cambió de cargo; el nuevo responsable es el jefe de operaciones.",
-                "Demo remota del prototipo; buena recepción, preguntaron por tiempos de entrega.",
-                "Recordatorio de cartera enviado por correo, confirman pago para fin de mes.",
-                "Nota interna: priorizar esta cuenta, potencial de proyecto anual.",
-                "Se acordó una visita técnica para levantar requerimientos la próxima semana.",
-                "Respondieron el correo con observaciones menores al contrato."};
+        GuionActividades guion = new GuionActividades();
         Instant ahora = Instant.now();
         for (int i = 0; i < 60; i++) {
             Oportunidad op = rnd.nextInt(10) < 7 ? ops.get(rnd.nextInt(ops.size())) : null;
             Long clienteId = op != null ? op.getClienteId()
                     : lista.get(rnd.nextInt(lista.size())).getId();
             Instant fecha = ahora.minusSeconds((long) rnd.nextInt(90 * 24 * 3600));
+            GuionActividades.Entrada entrada = guion.siguiente(clienteId, rnd);
             actividades.save(new Actividad(clienteId, op == null ? null : op.getId(),
                     rnd.nextBoolean() ? admin.getId() : ventas.getId(),
-                    tipos[rnd.nextInt(tipos.length)],
-                    plantillas[rnd.nextInt(plantillas.length)], fecha));
+                    entrada.tipo(), entrada.contenido(), fecha));
         }
     }
 

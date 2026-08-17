@@ -1,6 +1,5 @@
 package folio.auth;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Email;
@@ -37,9 +36,6 @@ import java.util.Map;
 public class AuthController {
 
     private static final String COOKIE_REFRESH = "folio_refresh";
-
-    private static final TypeReference<Map<String, Object>> MAPA = new TypeReference<>() {
-    };
 
     private final AuthService authService;
     private final UsuarioRepository usuarios;
@@ -171,15 +167,12 @@ public class AuthController {
      * Se lee de la entidad que ya se cargo, sin consulta extra y sin bloquear:
      * `CuentaStore.preferenciasDe` bloquea la fila a proposito porque es la
      * lectura de un read-modify-write, y hacer eso en cada llamada de identidad
-     * seria un coste gratuito.
+     * seria un coste gratuito. El parseo del jsonb en si vive en
+     * `Usuario.preferenciasComoMapa`, unico sitio que lo hace: este metodo solo
+     * decide DE DONDE se lee.
      */
     private Map<String, Object> preferenciasDe(Usuario u) {
-        try {
-            String json = u.getPreferencias();
-            return json == null || json.isBlank() ? Map.of() : mapper.readValue(json, MAPA);
-        } catch (Exception e) {
-            throw new IllegalStateException("preferencias ilegibles", e);
-        }
+        return u.preferenciasComoMapa(mapper);
     }
 
     private ResponseEntity<SesionResponse> conCookie(AuthService.Sesion sesion) {

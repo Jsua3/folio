@@ -1,6 +1,5 @@
 package folio.auth;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import liquid.cuenta.CuentaStore;
 import org.springframework.stereotype.Component;
@@ -14,9 +13,6 @@ import java.util.Optional;
  */
 @Component
 public class CuentaStoreJpa implements CuentaStore {
-
-    private static final TypeReference<Map<String, Object>> MAPA = new TypeReference<>() {
-    };
 
     private final UsuarioRepository usuarios;
     private final ObjectMapper mapper;
@@ -67,7 +63,7 @@ public class CuentaStoreJpa implements CuentaStore {
     @Override
     public Map<String, Object> preferenciasDe(long usuarioId) {
         return usuarios.findByIdBloqueando(usuarioId)
-                .map(u -> leer(u.getPreferencias()))
+                .map(u -> u.preferenciasComoMapa(mapper))
                 .orElseGet(Map::of);
     }
 
@@ -79,14 +75,6 @@ public class CuentaStoreJpa implements CuentaStore {
                     return true;
                 })
                 .orElse(false);
-    }
-
-    private Map<String, Object> leer(String json) {
-        try {
-            return json == null || json.isBlank() ? Map.of() : mapper.readValue(json, MAPA);
-        } catch (Exception e) {
-            throw new IllegalStateException("preferencias ilegibles", e);
-        }
     }
 
     private String escribir(Map<String, Object> preferencias) {

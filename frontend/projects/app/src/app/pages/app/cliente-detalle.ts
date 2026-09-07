@@ -54,6 +54,7 @@ const ICONO_TIPO: Record<TimelineEntry['tipo'], string> = {
             {{ d.cliente.ciudad ?? 'Sin ciudad' }}
             @if (d.cliente.nitCc) { · NIT/CC {{ d.cliente.nitCc }} }
             @if (d.cliente.email) { · {{ d.cliente.email }} }
+            @if (d.cliente.telefono) { · {{ d.cliente.telefono }} }
           </p>
         </div>
         @if (auth.mutaPipeline()) {

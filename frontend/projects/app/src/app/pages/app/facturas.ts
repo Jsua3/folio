@@ -68,7 +68,9 @@ import { AgingResumen, Cliente, Factura, ItemDocumento, ProductoServicio } from 
         icon="▤"
         title="Sin facturas en este estado"
         message="Emite tu primera factura o convierte una cotización aceptada."
-      />
+      >
+        <og-button variant="champagne" (pressed)="abrirNueva()">Emitir factura</og-button>
+      </og-empty-state>
     } @else {
       <div class="fact__lista">
         @for (f of lista(); track f.id) {

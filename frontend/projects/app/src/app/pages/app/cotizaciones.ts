@@ -60,7 +60,11 @@ import { Cliente, Cotizacion, ItemDocumento, ProductoServicio } from '../../core
         icon="✎"
         title="Sin cotizaciones en este estado"
         message="Crea una cotización y envíala con su PDF en segundos."
-      />
+      >
+        @if (auth.mutaPipeline()) {
+          <og-button variant="champagne" (pressed)="abrirNueva()">Nueva cotización</og-button>
+        }
+      </og-empty-state>
     } @else {
       <div class="cotiz__lista">
         @for (c of lista(); track c.id) {

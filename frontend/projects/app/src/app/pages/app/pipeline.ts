@@ -118,6 +118,7 @@ interface DragEstado {
                       <button
                         type="button"
                         class="kanban__ia"
+                        aria-label="Analizar con IA"
                         title="Analizar con IA"
                         (click)="abrirIa(tarjeta, $event)"
                         (pointerdown)="$event.stopPropagation()"

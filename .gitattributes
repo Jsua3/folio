@@ -1,0 +1,27 @@
+# Finales de línea deterministas (D-106, §13.3.16 del rector).
+#
+# El repositorio guarda LF y el árbol de trabajo también, sea cual sea el
+# core.autocrlf de la máquina. Sin esto, git reescribía a CRLF los archivos de la
+# fundación cada vez que los materializaba desde un blob (checkout, merge, reset), y
+# `sync-fundacion -Check` se ponía en rojo con el contenido idéntico.
+* text=auto eol=lf
+
+# Scripts de cmd.exe: necesitan CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binarios explícitos (text=auto ya los detecta; esto lo deja escrito).
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.jar binary
+*.docx binary
+*.xlsx binary

@@ -1,0 +1,64 @@
+# CI mínima de la Colección Líquida (D-106, Fase 0 de la iniciativa de mercado).
+#
+# Es la red de seguridad de todo lo que viene: el parche de Boot, Angular 22 y Boot 4.2
+# se apoyan en ella. Corre en cada push a main y en cada pull request:
+#   - backend:  la suite entera con `mvn test` (los *IT con Testcontainers incluidos),
+#               sobre Temurin 21, que es el bytecode que se entrega (release 21).
+#   - frontend: los tres arneses de obsidiana-ui (185/185), la suite de la app si el
+#               proyecto la tiene, y el build de la APP: es el gate de consumidor de
+#               D-076, el que habría cazado la fundación rota de v1.3.
+#
+# El veredicto lo da el código de salida, no el total de tests (§13.5 del rector).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (mvn test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Suite completa (unitarios + Testcontainers)
+        run: mvn -B -ntp test
+
+  frontend:
+    name: Frontend (arneses + build de la app)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Arneses de obsidiana-ui (roles de token, contraste, contraste sobre vidrio)
+        run: npm run test:lib -- --watch=false
+      - name: Suite de la app (si el proyecto la tiene)
+        run: npm run test:app --if-present -- --watch=false
+      - name: Build de la app (gate de consumidor, D-076)
+        run: npm run build

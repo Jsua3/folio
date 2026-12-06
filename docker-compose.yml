@@ -1,7 +1,7 @@
 # Infraestructura propia de Folio — autónoma y vendible (§2)
 services:
   postgres:
-    image: pgvector/pgvector:pg16
+    image: pgvector/pgvector:0.8.7-pg16
     container_name: folio-postgres
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-folio}
@@ -17,12 +17,14 @@ services:
       timeout: 3s
       retries: 10
 
-  mailhog:
-    image: mailhog/mailhog:v1.0.1
-    container_name: folio-mailhog
+  # Correo local con puertos propios del proyecto (D-106): los cinco conviven.
+  # MAIL_PORT es el SMTP publicado y también el que usa la API.
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    container_name: folio-mailpit
     ports:
-      - "${MAILHOG_SMTP_PORT:-1025}:1025"
-      - "${MAILHOG_UI_PORT:-8025}:8025"
+      - "${MAIL_PORT:-1029}:1025"
+      - "${MAIL_UI_PORT:-8029}:8025"
 
 volumes:
   pgdata:

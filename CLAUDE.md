@@ -9,6 +9,8 @@
 | API (Spring Boot) | 8084 |
 | Frontend (Angular) | 4204 |
 | PostgreSQL (docker) | 5436 |
+| Correo SMTP (Mailpit) | 1029 |
+| Bandeja de correo (Mailpit) | 8029 |
 
 ## Regla de oro: la fundación es de SOLO LECTURA
 
@@ -20,7 +22,7 @@
 
 ```powershell
 cp .env.example .env          # ajustar si hace falta
-docker compose up -d          # postgres (pgvector) + mailhog
+docker compose up -d          # postgres (pgvector) + mailpit
 cd backend; mvn -pl folio-api spring-boot:run    # API en :8084
 cd frontend; npm install; npm start                     # app en :4204
 ```

@@ -9,7 +9,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
-/** Envío de cotizaciones por correo con PDF adjunto — MailHog en local (§9.2.3). */
+/** Envío de cotizaciones por correo con PDF adjunto — Mailpit en local (§9.2.3; D-106). */
 @Service
 public class CorreoService {
 

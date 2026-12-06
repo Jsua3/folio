@@ -16,7 +16,7 @@ spring:
     time-zone: America/Bogota
   mail:
     host: ${MAIL_HOST:localhost}
-    port: ${MAIL_PORT:1025}
+    port: ${MAIL_PORT:1029}
 
 management:
   endpoints:

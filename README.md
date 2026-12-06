@@ -59,7 +59,7 @@ flowchart LR
   end
   APP -- REST --> API
   API --> PG[(PostgreSQL 16 :5436)]
-  API -- cotizaciones + PDF --> MH[MailHog :1025/8025]
+  API -- cotizaciones + PDF --> MH[Mailpit :1029/8029]
   LC -- AiGateway --> IA{{mock · anthropic · openai-compatible}}
 ```
 
@@ -96,14 +96,14 @@ Modelo de dominio: `empresa`, `usuario` (ADMIN/VENDEDOR/CONTADOR), `cliente`,
 
 ```bash
 cp .env.example .env
-docker compose up -d                              # postgres :5436 + mailhog :8025
+docker compose up -d                              # postgres :5436 + mailpit :8029
 cd backend && mvn -pl folio-api spring-boot:run   # API :8084 (siembra demo al arrancar)
 cd frontend && npm install && npm start           # app :4204 (proxy /api → :8084)
 ```
 
 - API: <http://localhost:8084> · OpenAPI: <http://localhost:8084/swagger-ui/index.html>
 - App: <http://localhost:4204> · Landing con scrollytelling en `/` · Playground `/_lab` (solo demo)
-- MailHog (correos con PDF adjunto): <http://localhost:8025>
+- Mailpit (correos con PDF adjunto): <http://localhost:8029>
 
 ### Tests (los invariantes §9.5, con Testcontainers)
 

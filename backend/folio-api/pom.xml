@@ -6,7 +6,7 @@
 
   <groupId>com.coleccionliquida.folio</groupId>
   <artifactId>folio-api</artifactId>
-  <version>1.0.0</version>
+  <version>0.1.0</version>
   <packaging>jar</packaging>
   <name>folio-api</name>
 
